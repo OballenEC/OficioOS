@@ -108,3 +108,46 @@ class GenerateCodiQRView(APIView):
         except requests.exceptions.RequestException as e:
             error_msg = e.response.text if e.response else str(e)
             return Response({'error': f'Error conectando a Pey: {error_msg}'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
+import json
+from standardwebhooks.webhooks import Webhook
+
+@method_decorator(csrf_exempt, name='dispatch')
+class PeyWebhookView(APIView):
+    def post(self, request):
+        # 1. Verificar la firma del webhook (Standard Webhooks)
+        webhook_secret = os.getenv('PEY_WEBHOOK_SECRET', '')
+        if not webhook_secret or webhook_secret == 'tu_pey_webhook_secret_aqui':
+            return Response({'error': 'Falta configurar PEY_WEBHOOK_SECRET'}, status=500)
+
+        wh = Webhook(webhook_secret)
+        try:
+            # Es crucial pasar el cuerpo en formato string, no parseado
+            wh.verify(request.body, request.headers)
+        except Exception as e:
+            return Response({'error': f'Firma inválida: {str(e)}'}, status=400)
+
+        # 2. Procesar el evento
+        try:
+            data = json.loads(request.body)
+            if data.get('type') == 'codi.qr.payment_received':
+                reference = data.get('numRef', '')
+                transaction_id = data.get('transactionId', '')
+                
+                if reference.startswith('ORD-'):
+                    order_id = reference.split('-')[1]
+                    order = WorkOrder.objects.get(id=order_id)
+                    
+                    # Idempotencia: evitar procesar el mismo pago dos veces
+                    if order.status == 'PAID':
+                        return Response({'status': 'already_paid'}, status=200)
+                    
+                    order.status = 'PAID'
+                    order.save()
+                    print(f"✅ Orden {order_id} pagada. Transacción: {transaction_id}")
+                    
+            return Response({'status': 'success'}, status=200)
+        except Exception as e:
+            return Response({'error': str(e)}, status=400)
