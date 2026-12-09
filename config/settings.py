@@ -42,6 +42,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'users',
+    'marketplace',
+    'workspace',
+    'intelligence_payments',
     'api',
 ]
 
