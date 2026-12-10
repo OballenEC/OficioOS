@@ -1,7 +1,15 @@
 ﻿from django import forms
 from .models import ProfessionalProfile, ClientProfile
+from marketplace.models import TradeSpecialty
 
 class ProfessionalProfileForm(forms.ModelForm):
+    specialties = forms.ModelMultipleChoiceField(
+        queryset=TradeSpecialty.objects.all(),
+        widget=forms.SelectMultiple(attrs={'class': 'form-select', 'size': '8'}),
+        required=False,
+        label="Especialidades (Mantén presionado Ctrl para seleccionar varias)"
+    )
+    
     class Meta:
         model = ProfessionalProfile
         fields = ['bio', 'location', 'experience_years', 'skills']
@@ -9,7 +17,7 @@ class ProfessionalProfileForm(forms.ModelForm):
             'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'location': forms.TextInput(attrs={'class': 'form-control'}),
             'experience_years': forms.NumberInput(attrs={'class': 'form-control'}),
-            'skills': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Electricidad, Redes'}),
+            'skills': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. PLC, Redes, etc.'}),
         }
 
 class ClientProfileForm(forms.ModelForm):

@@ -1,6 +1,6 @@
 ﻿from django.shortcuts import render, get_object_or_404, redirect
 from .models import Project, Milestone
-from marketplace.models import JobRequest
+from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
 from users.models import ProfessionalProfile
 from users.matching import extract_skills
 from django.contrib.auth.models import User
@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 import qrcode
 import base64
 from io import BytesIO
+import json
 
 @login_required(login_url='/admin/login/')
 def professional_dashboard(request):
@@ -16,26 +17,25 @@ def professional_dashboard(request):
         client_name = request.POST.get('client_name', 'Cliente Demo')
         location = request.POST.get('location', 'CDMX')
         required_skills = request.POST.get('required_skills', '')
+        category_id = request.POST.get('category')
+        specialty_id = request.POST.get('specialty')
         
-        # Creamos el trabajo asignando al usuario logueado como cliente
+        category = TradeCategory.objects.get(id=category_id) if category_id else None
+        specialty = TradeSpecialty.objects.get(id=specialty_id) if specialty_id else None
+        
         job = JobRequest.objects.create(
-            title=f"Servicio para {client_name}",
+            title=f"Servicio de {specialty.name if specialty else 'Oficio'}" if specialty else f"Servicio para {client_name}",
             description=raw_text,
             budget=500.00,
             location=location,
             required_skills=required_skills,
+            category=category,
+            specialty=specialty,
             client=request.user
         )
-        # Creamos el proyecto
         project = Project.objects.create(
-            job=job,
-            total=500.00,
-            status='PENDING',
-            professional=request.user,
-            client=request.user,
-            skills_used=required_skills
+            job=job, total=500.00, status='PENDING', professional=request.user, client=request.user, skills_used=required_skills
         )
-        # Creamos 2 hitos de $250 c/u (Simulando lo que haría la IA)
         Milestone.objects.create(project=project, title="Anticipo / Materiales", amount=250.00)
         Milestone.objects.create(project=project, title="Entrega Final", amount=250.00)
         
@@ -43,9 +43,9 @@ def professional_dashboard(request):
 
     projects = Project.objects.filter(professional=request.user).order_by('-created_at')
     profile, _ = ProfessionalProfile.objects.get_or_create(user=request.user)
-    my_skills = extract_skills(profile.skills)
     
     # Matching
+    my_skills = extract_skills(profile.skills)
     recommended_jobs = []
     for job in JobRequest.objects.filter(status='OPEN'):
         req_skills = extract_skills(job.required_skills)
@@ -55,8 +55,18 @@ def professional_dashboard(request):
             recommended_jobs.append(job)
     recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
 
+    # Catálogo para el formulario inteligente
+    categories = TradeCategory.objects.all()
+    specialties_json = {}
+    for cat in categories:
+        specialties_json[cat.id] = [{'id': s.id, 'name': s.name} for s in cat.specialties.all()]
+
     return render(request, 'workspace/dashboard.html', {
-        'projects': projects, 'profile': profile, 'recommended_jobs': recommended_jobs
+        'projects': projects, 
+        'profile': profile, 
+        'recommended_jobs': recommended_jobs,
+        'categories': categories,
+        'specialties_json': json.dumps(specialties_json)
     })
 
 def complete_milestone(request, milestone_id):
@@ -68,10 +78,8 @@ def complete_milestone(request, milestone_id):
 def client_payment_portal(request, milestone_id):
     milestone = get_object_or_404(Milestone, id=milestone_id)
     qr_image_base64 = None
-    
     if milestone.status == 'PENDING':
         try:
-            # Referencia única para este hito
             mock_qr_string = f"https://api.pey.mx/pay/MIL-{milestone.id}"
             qr = qrcode.QRCode(version=1, box_size=10, border=5)
             qr.add_data(mock_qr_string)
@@ -81,6 +89,5 @@ def client_payment_portal(request, milestone_id):
             img.save(buffered, format="PNG")
             qr_image_base64 = base64.b64encode(buffered.getvalue()).decode()
         except Exception as e:
-            print(f"Error generando QR: {e}")
-
+            print(f"Error: {e}")
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
