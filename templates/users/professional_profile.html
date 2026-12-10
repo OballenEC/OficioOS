@@ -14,7 +14,7 @@
                         <p class="text-muted small mb-2">
                             <i class="bi bi-geo-alt-fill text-danger"></i> {{ profile.location }} 
                             <span class="mx-1">|</span> 
-                            {{ profile.experience_years }} aÍ±os exp.
+                            {{ profile.experience_years }} aÃÂ±os exp.
                         </p>
                         <div class="mb-3">
                             <span class="text-warning fs-5">&#9733;</span> 
@@ -53,11 +53,11 @@
                             {% endfor %}
                         </div>
 
-                        <!-- SECCIÍ“N DE CERTIFICACIONES -->
+                        <!-- SECCIÃâ€œN DE CERTIFICACIONES -->
                         <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
                             <h5 class="fw-bold mb-0">Certificaciones</h5>
                             <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#addCredentialModal">
-                                <i class="bi bi-plus-lg"></i> AÍ±adir
+                                <i class="bi bi-plus-lg"></i> AÃÂ±adir
                             </button>
                         </div>
                         <div class="row mb-5">
@@ -73,21 +73,25 @@
                             {% endfor %}
                         </div>
 
-                        <!-- SECCIÍ“N DE PORTAFOLIO -->
+                        <!-- SECCIÃâ€œN DE PORTAFOLIO -->
                         <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
                             <h5 class="fw-bold mb-0">Portafolio de Proyectos</h5>
                             <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#addPortfolioModal">
-                                <i class="bi bi-plus-lg"></i> AÍ±adir
+                                <i class="bi bi-plus-lg"></i> AÃÂ±adir
                             </button>
                         </div>
                         <div class="row">
-                            <!-- Proyectos completados automáticamente -->
+                            <!-- Proyectos completados automÃ¡ticamente -->
                             {% for project in completed_projects %}
                             <div class="col-md-6 mb-4">
                                 <div class="card h-100 border shadow-sm">
+                                    {% if project.image %}
+                                    <img src="{{ project.image.url }}" class="card-img-top" alt="{{ project.job.title }}" style="height: 120px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                                {% else %}
                                     <div class="bg-success bg-opacity-10 d-flex justify-content-center align-items-center" style="height: 120px; border-radius: 12px 12px 0 0;">
                                         <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
                                     </div>
+                                {% endif %}
                                     <div class="card-body">
                                         <span class="badge bg-success mb-2">Trabajo Realizado</span>
                                         <h6 class="fw-bold text-dark">{{ project.job.title }}</h6>
@@ -97,13 +101,17 @@
                             </div>
                             {% endfor %}
 
-                            <!-- Proyectos aÍ±adidos manualmente -->
+                            <!-- Proyectos aÃÂ±adidos manualmente -->
                             {% for item in portfolio %}
                             <div class="col-md-6 mb-4">
                                 <div class="card h-100 border shadow-sm">
+                                    {% if item.image %}
+                                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 120px; object-fit: cover; border-radius: 12px 12px 0 0;">
+                                {% else %}
                                     <div class="bg-light d-flex justify-content-center align-items-center" style="height: 120px; border-radius: 12px 12px 0 0;">
                                         <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
                                     </div>
+                                {% endif %}
                                     <div class="card-body">
                                         <div class="d-flex justify-content-between align-items-start">
                                             <h6 class="fw-bold text-dark mb-2">{{ item.title }}</h6>
@@ -116,7 +124,7 @@
                             {% endfor %}
 
                             {% if not completed_projects and not portfolio %}
-                            <div class="col-12 text-muted small">AÍºn no hay proyectos en tu portafolio. AÍ±ade uno para destacar.</div>
+                            <div class="col-12 text-muted small">AÃÂºn no hay proyectos en tu portafolio. AÃÂ±ade uno para destacar.</div>
                             {% endif %}
                         </div>
 
@@ -127,24 +135,24 @@
     </div>
 </div>
 
-<!-- MODAL: AÍ‘ADIR CERTIFICADO -->
+<!-- MODAL: AÃâ€˜ADIR CERTIFICADO -->
 <div class="modal fade" id="addCredentialModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
       <div class="modal-header bg-primary text-white border-0" style="border-radius: 20px 20px 0 0;">
-        <h5 class="modal-title fw-bold">AÍ±adir CertificaciÍ³n</h5>
+        <h5 class="modal-title fw-bold">AÃÂ±adir CertificaciÃÂ³n</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <form method="POST" action="/users/credential/add/">
+      <form method="POST" action="/users/credential/add/" enctype="multipart/form-data">
           {% csrf_token %}
           <div class="modal-body p-4">
             <div class="mb-3">
-                <label class="form-label fw-bold">Nombre de la CertificaciÍ³n</label>
-                <input type="text" name="title" class="form-control bg-light" placeholder="Ej. CertificaciÍ³n NOM-001-SEDE" required>
+                <label class="form-label fw-bold">Nombre de la CertificaciÃÂ³n</label>
+                <input type="text" name="title" class="form-control bg-light" placeholder="Ej. CertificaciÃÂ³n NOM-001-SEDE" required>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">InstituciÍ³n Emisora</label>
-                <input type="text" name="institution" class="form-control bg-light" placeholder="Ej. SecretarÍ­a del Trabajo" required>
+                <label class="form-label fw-bold">InstituciÃÂ³n Emisora</label>
+                <input type="text" name="institution" class="form-control bg-light" placeholder="Ej. SecretarÃÂ­a del Trabajo" required>
             </div>
           </div>
           <div class="modal-footer border-0">
@@ -155,24 +163,24 @@
   </div>
 </div>
 
-<!-- MODAL: AÍ‘ADIR PROYECTO AL PORTAFOLIO -->
+<!-- MODAL: AÃâ€˜ADIR PROYECTO AL PORTAFOLIO -->
 <div class="modal fade" id="addPortfolioModal" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
       <div class="modal-header bg-dark text-white border-0" style="border-radius: 20px 20px 0 0;">
-        <h5 class="modal-title fw-bold">AÍ±adir Proyecto al Portafolio</h5>
+        <h5 class="modal-title fw-bold">AÃÂ±adir Proyecto al Portafolio</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-      <form method="POST" action="/users/portfolio/add/">
+      <form method="POST" action="/users/portfolio/add/" enctype="multipart/form-data">
           {% csrf_token %}
           <div class="modal-body p-4">
             <div class="mb-3">
-                <label class="form-label fw-bold">TÍ­tulo del Proyecto</label>
-                <input type="text" name="title" class="form-control bg-light" placeholder="Ej. InstalaciÍ³n de Tablero Industrial" required>
+                <label class="form-label fw-bold">TÃÂ­tulo del Proyecto</label>
+                <input type="text" name="title" class="form-control bg-light" placeholder="Ej. InstalaciÃÂ³n de Tablero Industrial" required>
             </div>
             <div class="mb-3">
-                <label class="form-label fw-bold">DescripciÍ³n</label>
-                <textarea name="description" class="form-control bg-light" rows="3" placeholder="Describe qué hiciste, los materiales y el resultado..." required></textarea>
+                <label class="form-label fw-bold">DescripciÃÂ³n</label>
+                <textarea name="description" class="form-control bg-light" rows="3" placeholder="Describe quÃ© hiciste, los materiales y el resultado..." required></textarea>
             </div>
           </div>
           <div class="modal-footer border-0">

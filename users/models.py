@@ -17,6 +17,7 @@ class PortfolioItem(models.Model):
     professional = models.ForeignKey(ProfessionalProfile, on_delete=models.CASCADE, related_name='portfolio')
     title = models.CharField(max_length=255)
     description = models.TextField()
+    image = models.ImageField(upload_to='portfolio/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
 class ClientProfile(models.Model):
@@ -33,6 +34,7 @@ class Credential(models.Model):
     title = models.CharField(max_length=255)
     institution = models.CharField(max_length=255)
     status = models.CharField(max_length=20, default='PENDING')
+    image = models.ImageField(upload_to='credentials/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
 class Recommendation(models.Model):

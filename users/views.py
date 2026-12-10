@@ -14,7 +14,7 @@ def professional_profile(request, user_id=None):
         profile = ProfessionalProfile.objects.filter(user=request.user).first() or ProfessionalProfile.objects.first()
         if not profile:
             user, _ = User.objects.get_or_create(username='admin')
-            profile = ProfessionalProfile.objects.create(user=user, bio="Electricista certificado.", location="CDMX", rating=4.9, skills="Electricidad, Plomería", experience_years=5)
+            profile = ProfessionalProfile.objects.create(user=user, bio="Electricista certificado.", location="CDMX", rating=4.9, skills="Electricidad, PlomerÃ­a", experience_years=5)
     
     completed_projects = Project.objects.filter(professional=profile.user, status='PAID')
     credentials = profile.credentials.all()
@@ -81,7 +81,7 @@ def invite_professional(request, user_id):
         from workspace.models import Milestone
         Milestone.objects.create(project=project, title="Inicio del trabajo", description="Acordado con el cliente.", amount=budget)
         
-        messages.success(request, f'Invitación enviada a {professional_user.username}. Revisa tu Timeline.')
+        messages.success(request, f'InvitaciÃ³n enviada a {professional_user.username}. Revisa tu Timeline.')
         return redirect('dashboard')
     return render(request, 'users/invite_professional.html', {'professional': professional_user})
 
@@ -122,7 +122,7 @@ def add_portfolio_item(request):
         title = request.POST.get('title')
         description = request.POST.get('description')
         profile = request.user.profile
-        PortfolioItem.objects.create(professional=profile, title=title, description=description)
+        PortfolioItem.objects.create(professional=profile, title=title, description=description, image=request.FILES.get('image'))
     return redirect('my_profile')
 
 @login_required(login_url='/users/login/')
@@ -137,5 +137,5 @@ def add_credential(request):
         title = request.POST.get('title')
         institution = request.POST.get('institution')
         profile = request.user.profile
-        Credential.objects.create(professional=profile, title=title, institution=institution, status='VERIFIED')
+        Credential.objects.create(professional=profile, title=title, institution=institution, status='VERIFIED', image=request.FILES.get('image'))
     return redirect('my_profile')
