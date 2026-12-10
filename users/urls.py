@@ -2,5 +2,12 @@
 from . import views
 
 urlpatterns = [
-    path('profile/', views.public_profile, name='public_profile'),
+    path('profile/', views.professional_profile, name='my_profile'),
+    path('profile/<int:user_id>/', views.professional_profile, name='professional_profile'),
+    path('client/', views.client_profile, name='my_client_profile'),
+    path('client/<int:user_id>/', views.client_profile, name='client_profile'),
+    path('talent/', views.talent_search, name='talent_search'),
+    path('profile/edit/', views.edit_professional_profile, name='edit_professional_profile'),
+    path('client/edit/', views.edit_client_profile, name='edit_client_profile'),
 ]
+
