@@ -1,4 +1,4 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
     <div>
@@ -131,25 +131,47 @@
     </div>
 </div>
 
-<!-- Modal de IA -->
+<!-- Modal de IA (Agente Humano) -->
 <div class="modal fade" id="aiModal" tabindex="-1">
-  <div class="modal-dialog">
-    <div class="modal-content border-0 shadow">
-      <div class="modal-header bg-dark text-white border-0">
-        <h5 class="modal-title"><i class="bi bi-stars"></i> Asistente de Proyectos IA</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+      
+      <!-- Header del Agente -->
+      <div class="modal-header bg-primary text-white border-0 p-4 align-items-center">
+        <div class="bg-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow" style="width: 60px; height: 60px;">
+          <i class="bi bi-robot text-primary" style="font-size: 2rem;"></i>
+        </div>
+        <div>
+            <h5 class="modal-title fw-bold mb-0">Asistente de Cotización IA</h5>
+            <p class="mb-0 text-white-50 small">Hola, soy tu copiloto. Pega el mensaje del cliente y yo estructuro el presupuesto por ti.</p>
+        </div>
+        <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
       </div>
-      <form method="POST">
+
+      <form method="POST" id="aiForm">
           {% csrf_token %}
-          <div class="modal-body p-4">
-            <div class="mb-3">
-                <label class="form-label fw-bold">Cliente</label>
-                <input type="text" name="client_name" class="form-control" placeholder="Nombre del cliente" required>
-            </div>
-            <div class="row mb-3">
+          <div class="modal-body p-4 bg-light">
+            
+            <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold">CategorÃ­a</label>
-                    <select name="category" id="categorySelect" class="form-select" required>
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-person"></i> ¿Quién es el cliente?</label>
+                    <input type="text" name="client_name" class="form-control form-control-lg bg-white" placeholder="Ej. Sra. María" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-geo-alt"></i> Ubicación</label>
+                    <select name="location" class="form-select form-select-lg bg-white" required>
+                        <option value="CDMX">Ciudad de México</option>
+                        <option value="Edomex">Estado de México</option>
+                        <option value="Guadalajara">Guadalajara</option>
+                        <option value="Monterrey">Monterrey</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-tag"></i> Categoría del Oficio</label>
+                    <select name="category" id="categorySelect" class="form-select bg-white" required>
                         <option value="">Selecciona...</option>
                         {% for cat in categories %}
                             <option value="{{ cat.id }}">{{ cat.name }}</option>
@@ -157,22 +179,27 @@
                     </select>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label fw-bold">Especialidad</label>
-                    <select name="specialty" id="specialtySelect" class="form-select" required>
-                        <option value="">Primero categorÃ­a</option>
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-tools"></i> Especialidad</label>
+                    <select name="specialty" id="specialtySelect" class="form-select bg-white" required>
+                        <option value="">Primero elige categoría</option>
                     </select>
                 </div>
             </div>
-            <div class="mb-3">
-                <label class="form-label fw-bold">Mensaje de WhatsApp del cliente</label>
-                <textarea name="raw_text" class="form-control bg-light" rows="3" placeholder="Ej. Hola, se rompiÃ³ un tubo en el baÃ±o..." required></textarea>
+
+            <div class="mb-2">
+                <label class="form-label fw-bold text-dark fs-5"><i class="bi bi-whatsapp text-success"></i> Pega el mensaje del cliente aquí</label>
+                <textarea name="raw_text" class="form-control form-control-lg bg-white" rows="4" placeholder="Ej. Hola, se rompió un tubo en el baño y está tirando mucha agua. ¿Me puedes ayudar hoy mismo?" required style="resize: none; border: 2px dashed #ced4da;"></textarea>
+                <div class="form-text text-muted small">No te preocupes por la redacción, nuestra IA extraerá los materiales y la mano de obra.</div>
             </div>
-            <input type="hidden" name="location" value="CDMX">
+            
             <input type="hidden" name="required_skills" value="">
+
           </div>
-          <div class="modal-footer border-0 bg-light">
-            <button type="button" class="btn btn-link text-muted" data-bs-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">Generar Proyecto</button>
+          <div class="modal-footer border-0 bg-light p-4 pt-0 justify-content-between">
+            <button type="button" class="btn btn-link text-muted text-decoration-none" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-lg fw-bold rounded-pill px-5 shadow" id="btnGenerate">
+                <i class="bi bi-stars"></i> Generar Proyecto
+            </button>
           </div>
       </form>
     </div>
@@ -204,6 +231,7 @@
     });
 </script>
 <script>
+    // Lógica para los selectores dependientes (ya existente)
     const specialtiesData = {{ specialties_json|safe }};
     const categorySelect = document.getElementById('categorySelect');
     const specialtySelect = document.getElementById('specialtySelect');
@@ -219,6 +247,13 @@
                 specialtySelect.appendChild(option);
             });
         }
+    });
+
+    // Efecto visual "Pensando..." cuando se envía el formulario
+    document.getElementById('aiForm').addEventListener('submit', function(e) {
+        const btn = document.getElementById('btnGenerate');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Analizando mensaje...';
+        btn.disabled = true;
     });
 </script>
 {% endblock %}

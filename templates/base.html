@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -7,44 +7,61 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
-        body { background-color: #f7f9fc; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; overflow-x: hidden; }
-        .navbar { background-color: #0d1117; border-bottom: 3px solid #0d6efd; }
+        body { background-color: #f8f9fa; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; overflow-x: hidden; }
+        .navbar { background-color: #0d1117; border-bottom: 3px solid #0d6efd; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .navbar-brand { color: #fff; font-weight: 800; letter-spacing: 1px; }
         .card { border-radius: 12px; transition: transform 0.2s ease; }
-        .card:hover { transform: translateY(-3px); }
+        .card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
         
-        /* Fondo de herramientas minimalistas */
-        .bg-tools { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
-        .tool-icon { position: absolute; font-size: 5rem; color: #0d6efd; opacity: 0.04; animation: float 8s ease-in-out infinite; }
-        .tool-1 { top: 10%; left: 5%; animation-delay: 0s; transform: rotate(15deg); }
-        .tool-2 { top: 60%; left: 10%; animation-delay: 2s; font-size: 8rem; transform: rotate(-20deg); }
-        .tool-3 { top: 20%; right: 5%; animation-delay: 1s; font-size: 7rem; transform: rotate(45deg); }
-        .tool-4 { top: 70%; right: 15%; animation-delay: 3s; transform: rotate(-10deg); }
-        .tool-5 { top: 40%; left: 45%; animation-delay: 4s; font-size: 6rem; }
+        /* Fondo de herramientas minimalistas expandido */
+        .bg-tools { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; }
+        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.06; animation: float 12s ease-in-out infinite; }
         
+        /* Más herramientas, más distribuidas */
+        .tool-1 { top: 5%; left: 5%; font-size: 6rem; animation-delay: 0s; transform: rotate(15deg); }
+        .tool-2 { top: 25%; left: 15%; font-size: 9rem; animation-delay: 2s; transform: rotate(-20deg); }
+        .tool-3 { top: 15%; right: 10%; font-size: 7rem; animation-delay: 1s; transform: rotate(45deg); }
+        .tool-4 { top: 60%; left: 8%; font-size: 8rem; animation-delay: 3s; transform: rotate(-10deg); }
+        .tool-5 { top: 45%; left: 45%; font-size: 5rem; animation-delay: 4s; transform: rotate(80deg); }
+        .tool-6 { top: 75%; right: 15%; font-size: 10rem; animation-delay: 1.5s; transform: rotate(-35deg); }
+        .tool-7 { bottom: 5%; left: 40%; font-size: 6rem; animation-delay: 2.5s; transform: rotate(10deg); }
+        .tool-8 { top: 80%; left: 20%; font-size: 5rem; animation-delay: 0.5s; transform: rotate(-60deg); }
+        .tool-9 { top: 40%; right: 5%; font-size: 6rem; animation-delay: 3.5s; transform: rotate(25deg); }
+        .tool-10 { bottom: 20%; right: 30%; font-size: 7rem; animation-delay: 1.2s; transform: rotate(-15deg); }
+        .tool-11 { top: 10%; left: 35%; font-size: 4rem; animation-delay: 2.8s; transform: rotate(110deg); }
+        .tool-12 { bottom: 10%; left: 5%; font-size: 5rem; animation-delay: 4.2s; transform: rotate(-75deg); }
+
         @keyframes float {
             0% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(5deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
             100% { transform: translateY(0px) rotate(0deg); }
         }
     </style>
 </head>
 <body>
-    <!-- Herramientas de Fondo -->
+    <!-- Fondo de Herramientas -->
     <div class="bg-tools">
         <i class="bi bi-wrench tool-icon tool-1"></i>
         <i class="bi bi-gear tool-icon tool-2"></i>
         <i class="bi bi-hammer tool-icon tool-3"></i>
         <i class="bi bi-tools tool-icon tool-4"></i>
         <i class="bi bi-screwdriver tool-icon tool-5"></i>
+        <i class="bi bi-paint-bucket tool-icon tool-6"></i>
+        <i class="bi bi-lightning-charge tool-icon tool-7"></i>
+        <i class="bi bi-cone-striped tool-icon tool-8"></i>
+        <i class="bi bi-plug tool-icon tool-9"></i>
+        <i class="bi bi-nut tool-icon tool-10"></i>
+        <i class="bi bi-rulers tool-icon tool-11"></i>
+        <i class="bi bi-scissors tool-icon tool-12"></i>
     </div>
 
-    <nav class="navbar navbar-expand-lg mb-4 shadow-sm sticky-top">
+    <nav class="navbar navbar-expand-lg mb-4 sticky-top">
         <div class="container">
             <a class="navbar-brand" href="/workspace/dashboard/"><i class="bi bi-tools text-primary"></i> OficioOS</a>
             <div class="ms-auto d-flex align-items-center">
-                <a href="/market/board/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3">Explorar Trabajos</a>
-                <a href="/users/profile/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3"><i class="bi bi-person-badge"></i> Mi Perfil Pro</a>`n                <a href="/users/client/" class="btn btn-outline-light btn-sm me-3 rounded-pill px-3"><i class="bi bi-building"></i> Perfil Cliente</a>
+                <a href="/market/board/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3"><i class="bi bi-geo-alt"></i> Explorar</a>
+                <a href="/users/talent/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3"><i class="bi bi-people"></i> Buscar Talento</a>
+                <a href="/users/profile/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3"><i class="bi bi-person-badge"></i> Mi Perfil</a>
                 <a href="/admin/" class="btn btn-primary btn-sm rounded-pill px-3 fw-bold">Admin</a>
             </div>
         </div>
@@ -55,6 +72,3 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
-
-
-
