@@ -131,3 +131,16 @@ def client_payment_portal(request, milestone_id):
         except Exception as e:
             print(f"Error: {e}")
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
+@login_required(login_url='/users/login/')
+def messages_inbox(request):
+    # Buscamos todos los proyectos donde el usuario es cliente o profesional
+    from django.db.models import Q
+    projects = Project.objects.filter(Q(client=request.user) | Q(professional=request.user)).distinct().order_by('-created_at')
+    
+    # Contamos los mensajes totales para el badge (simulado para la demo)
+    total_messages = ProjectMessage.objects.filter(project__in=projects).count()
+    
+    return render(request, 'workspace/inbox.html', {
+        'projects': projects,
+        'total_messages': total_messages
+    })
