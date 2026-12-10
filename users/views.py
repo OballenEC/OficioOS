@@ -2,7 +2,8 @@
 from .models import ProfessionalProfile, ClientProfile
 from .forms import ProfessionalProfileForm, ClientProfileForm
 from workspace.models import Project, Milestone
-from marketplace.models import JobRequest
+from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
+import json
 from django.contrib.auth.models import User
 from django.contrib import messages
 
@@ -43,10 +44,10 @@ def client_profile(request, user_id=None):
     })
 
 def talent_search(request):
-    # Filtros técnicos
     query = request.GET.get('q', '')
     location = request.GET.get('location', '')
-    min_rating = request.GET.get('rating', '')
+    category_id = request.GET.get('category', '')
+    specialty_id = request.GET.get('specialty', '')
     
     profiles = ProfessionalProfile.objects.all()
     
@@ -54,14 +55,24 @@ def talent_search(request):
         profiles = profiles.filter(skills__icontains=query) | profiles.filter(user__username__icontains=query)
     if location:
         profiles = profiles.filter(location__icontains=location)
-    if min_rating:
-        profiles = profiles.filter(rating__gte=min_rating)
+    if category_id:
+        profiles = profiles.filter(specialties__category_id=category_id)
+    if specialty_id:
+        profiles = profiles.filter(specialties__id=specialty_id)
         
+    categories = TradeCategory.objects.all()
+    specialties_json = {}
+    for cat in categories:
+        specialties_json[cat.id] = [{'id': s.id, 'name': s.name} for s in cat.specialties.all()]
+
     return render(request, 'users/talent_search.html', {
-        'profiles': profiles, 
+        'profiles': profiles.distinct(), 
         'query': query,
         'location_query': location,
-        'rating_query': min_rating
+        'category_query': category_id,
+        'specialty_query': specialty_id,
+        'categories': categories,
+        'specialties_json': json.dumps(specialties_json)
     })
 
 def invite_professional(request, user_id):
@@ -122,3 +133,4 @@ def edit_client_profile(request):
     else:
         form = ClientProfileForm(instance=profile)
     return render(request, 'users/edit_profile.html', {'form': form, 'title': 'Editar Perfil de Cliente'})
+

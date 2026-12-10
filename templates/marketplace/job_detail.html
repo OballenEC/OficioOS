@@ -13,25 +13,25 @@
                     {% endfor %}
                 </div>
 
-                <h6 class="fw-bold mt-5 mb-3">Profesionales Recomendados (Matching)</h6>
-                <div class="row">
-                    {% for profile, score, overlap in matching_pros %}
-                    <div class="col-md-6 mb-3">
-                        <div class="card border shadow-sm h-100">
-                            <div class="card-body">
-                                <h6 class="fw-bold">{{ profile.user.username }}</h6>
-                                <p class="small text-muted mb-1">Coincidencia: <strong>{{ score|floatformat:0 }}%</strong></p>
-                                <p class="small mb-2">Habilidades en común: 
-                                    {% for s in overlap %}<span class="badge bg-success">{{ s }}</span> {% endfor %}
-                                </p>
-                                <a href="/users/profile/{{ profile.user.id }}/" class="btn btn-sm btn-outline-dark">Ver Perfil</a>
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <p class="text-muted">No hay profesionales con estas habilidades todavía.</p>
-                    {% endfor %}
+                <h6 class="fw-bold mt-5 mb-3">Profesionales Recomendados</h6>
+<div class="row">
+    {% for match in matching_pros %}
+    <div class="col-md-6 mb-3">
+        <div class="card border shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <h6 class="fw-bold">{{ match.profile.user.username }}</h6>
+                    <span class="badge bg-success">{{ match.score }}% Match</span>
                 </div>
+                <p class="small text-muted mb-2">Razones: {% for reason in match.reasons %}<span class="badge bg-secondary">{{ reason }}</span> {% endfor %}</p>
+                <a href="/users/profile/{{ match.profile.user.id }}/" class="btn btn-sm btn-outline-dark w-100">Ver Perfil</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No hay profesionales con estas habilidades todavía.</p>
+    {% endfor %}
+</div>
 
                 <h6 class="fw-bold mt-5 mb-3">Propuestas Recibidas</h6>
                 {% for proposal in proposals %}
@@ -79,3 +79,4 @@
     </div>
 </div>
 {% endblock %}
+

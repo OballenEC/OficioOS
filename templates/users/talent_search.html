@@ -5,11 +5,26 @@
     <div class="col-md-3">
         <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
             <div class="card-body p-4">
-                <h5 class="fw-bold mb-4"><i class="bi bi-funnel"></i> Filtros Técnicos</h5>
+                <h5 class="fw-bold mb-4"><i class="bi bi-funnel text-primary"></i> Filtros Técnicos</h5>
                 <form method="GET">
                     <div class="mb-3">
-                        <label class="form-label small fw-bold text-muted">Habilidad</label>
-                        <input type="text" name="q" class="form-control" placeholder="Ej. Electricidad" value="{{ query }}">
+                        <label class="form-label small fw-bold text-muted">Habilidad extra</label>
+                        <input type="text" name="q" class="form-control" placeholder="Ej. PLC, Redes" value="{{ query }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Categoría</label>
+                        <select name="category" id="categorySelect" class="form-select">
+                            <option value="">Todas</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if category_query == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Especialidad</label>
+                        <select name="specialty" id="specialtySelect" class="form-select">
+                            <option value="">Todas</option>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-muted">Ubicación</label>
@@ -20,16 +35,7 @@
                             <option value="Guadalajara" {% if location_query == 'Guadalajara' %}selected{% endif %}>Guadalajara</option>
                         </select>
                     </div>
-                    <div class="mb-4">
-                        <label class="form-label small fw-bold text-muted">Calificación Mínima</label>
-                        <select name="rating" class="form-select">
-                            <option value="">Cualquiera</option>
-                            <option value="4" {% if rating_query == '4' %}selected{% endif %}>4+ Estrellas</option>
-                            <option value="4.5" {% if rating_query == '4.5' %}selected{% endif %}>4.5+ Estrellas</option>
-                        </select>
-                    </div>
                     <button type="submit" class="btn btn-dark w-100 fw-bold">Aplicar Filtros</button>
-                    <a href="/users/talent/" class="btn btn-link w-100 text-muted text-decoration-none mt-2">Limpiar</a>
                 </form>
             </div>
         </div>
@@ -54,8 +60,8 @@
                         </div>
                         <p class="small text-secondary mb-3">{{ profile.bio|truncatechars:80 }}</p>
                         <div class="mb-3">
-                            {% for skill in profile.skills.split|slice:":3" %}
-                                <span class="badge bg-light text-dark border">{{ skill }}</span>
+                            {% for spec in profile.specialties.all|slice:":3" %}
+                                <span class="badge bg-light text-dark border">{{ spec.name }}</span>
                             {% endfor %}
                         </div>
                         <div class="d-flex justify-content-between align-items-center mt-auto">
@@ -73,4 +79,33 @@
         </div>
     </div>
 </div>
+
+<script>
+    const specialtiesData = {{ specialties_json|safe }};
+    const categorySelect = document.getElementById('categorySelect');
+    const specialtySelect = document.getElementById('specialtySelect');
+    const currentSpecialty = "{{ specialty_query }}";
+
+    // Llenar especialidades al cargar si hay categoría seleccionada
+    if (categorySelect.value) {
+        fillSpecialties(categorySelect.value, currentSpecialty);
+    }
+
+    categorySelect.addEventListener('change', function() {
+        fillSpecialties(this.value, null);
+    });
+
+    function fillSpecialties(catId, selectedId) {
+        specialtySelect.innerHTML = '<option value="">Todas</option>';
+        if (catId && specialtiesData[catId]) {
+            specialtiesData[catId].forEach(spec => {
+                const option = document.createElement('option');
+                option.value = spec.id;
+                option.textContent = spec.name;
+                if (selectedId && spec.id == selectedId) option.selected = true;
+                specialtySelect.appendChild(option);
+            });
+        }
+    }
+</script>
 {% endblock %}
