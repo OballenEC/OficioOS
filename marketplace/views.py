@@ -1,4 +1,4 @@
-﻿from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, get_object_or_404, redirect
 from .models import JobRequest, Proposal, TradeCategory, TradeSpecialty
 from django.contrib.auth.models import User
 from workspace.models import Project, Milestone
@@ -45,8 +45,9 @@ def job_detail(request, job_id):
     
     if request.method == 'POST':
         price = request.POST.get('price')
+        cover = request.POST.get('cover_letter', '')
         time_est = request.POST.get('estimated_time')
-        Proposal.objects.create(job=job, professional=User.objects.first(), price=price, estimated_time=time_est, status='PENDING')
+        Proposal.objects.create(job=job, professional=User.objects.first(), price=price, estimated_time=time_est, cover_letter=cover, status='PENDING')
         return redirect('job_detail', job_id=job.id)
 
     return render(request, 'marketplace/job_detail.html', {'job': job, 'proposals': proposals, 'matching_pros': matching_pros})
