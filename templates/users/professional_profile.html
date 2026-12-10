@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="row justify-content-center mt-3">
+<div class="row justify-content-center mt-3 mb-5">
     <div class="col-md-11">
         <div class="row">
             <!-- SIDEBAR IZQUIERDO -->
             <div class="col-md-3">
-                <div class="card border-0 shadow-sm mb-4 sticky-top" style="top: 100px;">
+                <div class="card border-0 shadow-sm mb-4 sticky-top" style="top: 100px; border-radius: 16px;">
                     <div class="card-body text-center p-4">
                         <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center mx-auto mb-3 shadow" style="width: 100px; height: 100px; font-size: 40px; font-weight: bold;">
                             {{ profile.user.username|first|upper }}
@@ -22,19 +22,15 @@
                             <span class="text-muted small">/ 5.0</span>
                         </div>
                         <a href="/users/profile/edit/" class="btn btn-primary w-100 fw-bold rounded-pill mb-2"><i class="bi bi-pencil-square"></i> Editar mi Perfil</a>
-                        
-                        {% if user != profile.user %}
-                            <a href="/users/invite/{{ profile.user.id }}/" class="btn btn-dark w-100 fw-bold rounded-pill mb-2">Invitar a Trabajar</a>
-                        {% endif %}
                     </div>
-                    <div class="card-footer bg-white border-top p-3">
+                    <div class="card-footer bg-white border-top p-3" style="border-radius: 0 0 16px 16px;">
                         <div class="d-flex justify-content-between small text-muted mb-2">
                             <span><i class="bi bi-shield-check text-success"></i> Identidad</span>
                             <span class="text-success fw-bold">Verificada</span>
                         </div>
                         <div class="d-flex justify-content-between small text-muted">
                             <span><i class="bi bi-briefcase"></i> Proyectos</span>
-                            <span class="fw-bold">{{ completed_projects|length }}</span>
+                            <span class="fw-bold">{{ completed_projects|length|add:portfolio|length }}</span>
                         </div>
                     </div>
                 </div>
@@ -44,6 +40,7 @@
             <div class="col-md-9">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-4 p-md-5">
+                        
                         <h5 class="fw-bold mb-3">Acerca de</h5>
                         <p class="text-secondary fs-6 mb-5">{{ profile.bio }}</p>
                         
@@ -56,16 +53,13 @@
                             {% endfor %}
                         </div>
 
-                        <h5 class="fw-bold mb-3">Especialidades</h5>
-                        <div class="mb-5">
-                            {% for spec in profile.specialties.all %}
-                                <span class="badge bg-secondary text-white me-2 mb-2 px-3 py-2 rounded-pill" style="font-size: 0.9rem;">{{ spec.name }}</span>
-                            {% empty %}
-                                <span class="text-muted">Sin especialidades registradas.</span>
-                            {% endfor %}
+                        <!-- SECCIÓN DE CERTIFICACIONES -->
+                        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                            <h5 class="fw-bold mb-0">Certificaciones</h5>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#addCredentialModal">
+                                <i class="bi bi-plus-lg"></i> Añadir
+                            </button>
                         </div>
-
-                        <h5 class="fw-bold mb-3">Certificaciones</h5>
                         <div class="row mb-5">
                             {% for cred in credentials %}
                             <div class="col-md-6 mb-3">
@@ -75,32 +69,117 @@
                                 </div>
                             </div>
                             {% empty %}
-                            <p class="text-muted small">No hay certificaciones.</p>
+                            <p class="text-muted small">No hay certificaciones registradas.</p>
                             {% endfor %}
                         </div>
 
-                        <h5 class="fw-bold mb-3">Portafolio de Proyectos</h5>
+                        <!-- SECCIÓN DE PORTAFOLIO -->
+                        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                            <h5 class="fw-bold mb-0">Portafolio de Proyectos</h5>
+                            <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#addPortfolioModal">
+                                <i class="bi bi-plus-lg"></i> Añadir
+                            </button>
+                        </div>
                         <div class="row">
+                            <!-- Proyectos completados automáticamente -->
                             {% for project in completed_projects %}
                             <div class="col-md-6 mb-4">
                                 <div class="card h-100 border shadow-sm">
-                                    <div class="bg-light d-flex justify-content-center align-items-center" style="height: 140px; border-radius: 12px 12px 0 0;">
-                                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                    <div class="bg-success bg-opacity-10 d-flex justify-content-center align-items-center" style="height: 120px; border-radius: 12px 12px 0 0;">
+                                        <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
                                     </div>
                                     <div class="card-body">
+                                        <span class="badge bg-success mb-2">Trabajo Realizado</span>
                                         <h6 class="fw-bold text-dark">{{ project.job.title }}</h6>
                                         <p class="small text-muted mb-2">{{ project.job.description|truncatechars:50 }}</p>
                                     </div>
                                 </div>
                             </div>
-                            {% empty %}
-                            <div class="col-12 text-muted small">Aún no hay proyectos completados.</div>
                             {% endfor %}
+
+                            <!-- Proyectos añadidos manualmente -->
+                            {% for item in portfolio %}
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100 border shadow-sm">
+                                    <div class="bg-light d-flex justify-content-center align-items-center" style="height: 120px; border-radius: 12px 12px 0 0;">
+                                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <h6 class="fw-bold text-dark mb-2">{{ item.title }}</h6>
+                                            <a href="/users/portfolio/delete/{{ item.id }}/" class="text-danger" title="Eliminar"><i class="bi bi-trash"></i></a>
+                                        </div>
+                                        <p class="small text-muted mb-2">{{ item.description|truncatechars:60 }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            {% if not completed_projects and not portfolio %}
+                            <div class="col-12 text-muted small">Aún no hay proyectos en tu portafolio. Añade uno para destacar.</div>
+                            {% endif %}
                         </div>
+
                     </div>
                 </div>
             </div>
         </div>
     </div>
+</div>
+
+<!-- MODAL: AÑADIR CERTIFICADO -->
+<div class="modal fade" id="addCredentialModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+      <div class="modal-header bg-primary text-white border-0" style="border-radius: 20px 20px 0 0;">
+        <h5 class="modal-title fw-bold">Añadir Certificación</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="/users/credential/add/">
+          {% csrf_token %}
+          <div class="modal-body p-4">
+            <div class="mb-3">
+                <label class="form-label fw-bold">Nombre de la Certificación</label>
+                <input type="text" name="title" class="form-control bg-light" placeholder="Ej. Certificación NOM-001-SEDE" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Institución Emisora</label>
+                <input type="text" name="institution" class="form-control bg-light" placeholder="Ej. Secretaría del Trabajo" required>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="submit" class="btn btn-primary w-100 fw-bold rounded-pill">Guardar Certificado</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AÑADIR PROYECTO AL PORTAFOLIO -->
+<div class="modal fade" id="addPortfolioModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+      <div class="modal-header bg-dark text-white border-0" style="border-radius: 20px 20px 0 0;">
+        <h5 class="modal-title fw-bold">Añadir Proyecto al Portafolio</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST" action="/users/portfolio/add/">
+          {% csrf_token %}
+          <div class="modal-body p-4">
+            <div class="mb-3">
+                <label class="form-label fw-bold">Título del Proyecto</label>
+                <input type="text" name="title" class="form-control bg-light" placeholder="Ej. Instalación de Tablero Industrial" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Descripción</label>
+                <textarea name="description" class="form-control bg-light" rows="3" placeholder="Describe qué hiciste, los materiales y el resultado..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="submit" class="btn btn-dark w-100 fw-bold rounded-pill">Guardar Proyecto</button>
+          </div>
+      </form>
+    </div>
+  </div>
 </div>
 {% endblock %}
