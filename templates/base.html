@@ -20,26 +20,14 @@
 
         /* Fondo de herramientas */
         .bg-tools { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; }
-        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.05; }
+        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.04; }
 
         /* Botón Flotante de Mensajes */
         .fab-chat {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            width: 65px;
-            height: 65px;
-            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4);
-            z-index: 1050;
-            transition: all 0.3s ease;
-            text-decoration: none;
+            position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px;
+            background: linear-gradient(135deg, #0d6efd, #0dcaf0); color: white; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 28px;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); z-index: 1050; transition: all 0.3s ease; text-decoration: none;
         }
         .fab-chat:hover { transform: scale(1.1) rotate(5deg); color: white; box-shadow: 0 8px 25px rgba(13, 110, 253, 0.6); }
         .fab-badge {
@@ -49,26 +37,21 @@
     </style>
 </head>
 <body>
-    <!-- Fondo de Herramientas -->
+    <!-- Contenedor de Partículas (Herramientas) -->
     <div class="bg-tools" id="toolBackground"></div>
 
     <nav class="navbar navbar-expand-lg mb-4 sticky-top">
         <div class="container-fluid px-4">
-            <a class="navbar-brand" href="/workspace/dashboard/">
-                <i class="bi bi-tools text-primary"></i> OficioOS
-            </a>
-            
+            <a class="navbar-brand" href="/workspace/dashboard/"><i class="bi bi-tools text-primary"></i> OficioOS</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            
             <div class="collapse navbar-collapse" id="navbarNav">
                 <div class="ms-auto d-flex align-items-center gap-2 mt-3 mt-lg-0">
                     {% if user.is_authenticated %}
                         <a href="/workspace/dashboard/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-speedometer2"></i> Panel Pro</a>
                         <a href="/workspace/client-dashboard/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-person-lines-fill"></i> Panel Cliente</a>
                         <a href="/market/board/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-geo-alt"></i> Radar</a>
-                        
                         <div class="dropdown ms-2">
                             <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold dropdown-toggle" type="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-person-circle me-1"></i> {{ user.username }}
@@ -80,7 +63,7 @@
                                 <li><a class="dropdown-item" href="/users/profile/"><i class="bi bi-person-badge"></i> Mi Perfil Público</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 {% if user.is_staff %}
-                                    <li><a class="dropdown-item text-primary" href="/admin/"><i class="bi bi-shield-lock"></i> Panel Admin (Django)</a></li>
+                                    <li><a class="dropdown-item text-primary" href="/admin/"><i class="bi bi-shield-lock"></i> Panel Admin</a></li>
                                 {% endif %}
                                 <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a></li>
                             </ul>
@@ -107,38 +90,108 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- Script de Animación de Fondo -->
+    <!-- Motor de Partículas con Colisión -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const bgContainer = document.getElementById('toolBackground');
-            if(!bgContainer) return;
             const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
-            const tools = [];
-            for (let i = 0; i < 24; i++) {
-                const iconDiv = document.createElement('i');
-                iconDiv.className = `bi bi-${icons[i % icons.length]} tool-icon`;
-                const size = Math.random() * 5 + 4; 
-                iconDiv.style.fontSize = `${size}rem`;
-                bgContainer.appendChild(iconDiv);
-                tools.push({
-                    element: iconDiv,
-                    x: Math.random() * (window.innerWidth - 100), y: Math.random() * (window.innerHeight - 100),
-                    vx: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.8 + 0.3),
-                    vy: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.8 + 0.3),
+            const particles = [];
+            const NUM_PARTICLES = 60; // Muchas más piezas
+            
+            // Configuración
+            const MIN_SIZE = 20; // px
+            const MAX_SIZE = 50; // px
+            const SPEED = 1.5;
+
+            for (let i = 0; i < NUM_PARTICLES; i++) {
+                const el = document.createElement('i');
+                el.className = `bi bi-${icons[i % icons.length]} tool-icon`;
+                
+                // Tamaño aleatorio pequeño (entre 20px y 50px)
+                const size = Math.floor(Math.random() * (MAX_SIZE - MIN_SIZE + 1)) + MIN_SIZE;
+                el.style.fontSize = `${size}px`;
+                bgContainer.appendChild(el);
+
+                // Posición y velocidad aleatoria
+                const x = Math.random() * (window.innerWidth - size);
+                const y = Math.random() * (window.innerHeight - size);
+                
+                // Velocidad diagonal aleatoria
+                const angle = Math.random() * Math.PI * 2;
+                const vx = Math.cos(angle) * (Math.random() * SPEED + 0.5);
+                const vy = Math.sin(angle) * (Math.random() * SPEED + 0.5);
+
+                particles.push({
+                    element: el,
+                    x: x, y: y,
+                    vx: vx, vy: vy,
+                    radius: size / 2, // Usamos el radio para las colisiones
                     rotation: Math.random() * 360
                 });
             }
+
+            // Algoritmo de Colisión Elástica
+            function resolveCollision(p1, p2) {
+                const dx = p2.x - p1.x;
+                const dy = p2.y - p1.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const minDist = p1.radius + p2.radius;
+
+                if (distance < minDist) {
+                    // Calcular ángulo de colisión
+                    const angle = Math.atan2(dy, dx);
+                    const sin = Math.sin(angle);
+                    const cos = Math.cos(angle);
+
+                    // Rotar las velocidades para alinear con el eje de colisión
+                    const v1x = p1.vx * cos + p1.vy * sin;
+                    const v1y = p1.vy * cos - p1.vx * sin;
+                    const v2x = p2.vx * cos + p2.vy * sin;
+                    const v2y = p2.vy * cos - p2.vx * sin;
+
+                    // Intercambiar las componentes normales (colisión perfectamente elástica)
+                    const tempVx = v1x;
+                    p1.vx = v2x * cos - v1y * sin;
+                    p1.vy = v1y * cos + v2x * sin;
+                    p2.vx = tempVx * cos - v2y * sin;
+                    p2.vy = v2y * cos + tempVx * sin;
+
+                    // Empujar ligeramente para evitar que se queden pegadas
+                    const overlap = minDist - distance;
+                    p1.x -= Math.cos(angle) * overlap / 2;
+                    p1.y -= Math.sin(angle) * overlap / 2;
+                    p2.x += Math.cos(angle) * overlap / 2;
+                    p2.y += Math.sin(angle) * overlap / 2;
+                }
+            }
+
             function animate() {
-                tools.forEach(tool => {
-                    const el = tool.element;
-                    const width = el.offsetWidth; const height = el.offsetHeight;
-                    tool.x += tool.vx; tool.y += tool.vy; tool.rotation += tool.vx * 0.5;
-                    if (tool.x <= 0) { tool.x = 0; tool.vx *= -1; } else if (tool.x + width >= window.innerWidth) { tool.x = window.innerWidth - width; tool.vx *= -1; }
-                    if (tool.y <= 0) { tool.y = 0; tool.vy *= -1; } else if (tool.y + height >= window.innerHeight) { tool.y = window.innerHeight - height; tool.vy *= -1; }
-                    el.style.left = `${tool.x}px`; el.style.top = `${tool.y}px`; el.style.transform = `rotate(${tool.rotation}deg)`;
-                });
+                // Actualizar posiciones
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rotation += p.vx * 0.5; // Rotación sutil ligada a la velocidad
+
+                    // Rebotar con las paredes
+                    if (p.x <= 0) { p.x = 0; p.vx *= -1; } 
+                    else if (p.x + p.radius * 2 >= window.innerWidth) { p.x = window.innerWidth - p.radius * 2; p.vx *= -1; }
+                    
+                    if (p.y <= 0) { p.y = 0; p.vy *= -1; } 
+                    else if (p.y + p.radius * 2 >= window.innerHeight) { p.y = window.innerHeight - p.radius * 2; p.vy *= -1; }
+
+                    // Rebotar con otras partículas
+                    for (let j = i + 1; j < particles.length; j++) {
+                        resolveCollision(p, particles[j]);
+                    }
+
+                    // Aplicar transformaciones en el DOM
+                    p.element.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg)`;
+                }
+
                 requestAnimationFrame(animate);
             }
+
             animate();
         });
     </script>
