@@ -1,5 +1,6 @@
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib.auth.decorators import login_required  # <-- IMPORTACIÓN QUE FALTABA
+from django.shortcuts import render
+from django.contrib import messages, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required  # <-- IMPORTACIÃ“N QUE FALTABA
 from .models import JobRequest, Proposal, TradeCategory
 from django.contrib.auth.models import User
 from workspace.models import Project, Milestone
@@ -33,7 +34,7 @@ def job_board(request):
         if dist <= radius_km:
             filtered_jobs.append({'job': job, 'distance': round(dist, 1), 'lat': job_coords[0], 'lng': job_coords[1]})
             
-    # Lógica de Recomendaciones Inteligentes
+    # LÃ³gica de Recomendaciones Inteligentes
     suggested_jobs = []
     if not filtered_jobs and request.user.is_authenticated and hasattr(request.user, 'profile'):
         profile = request.user.profile
@@ -75,18 +76,28 @@ def job_detail(request, job_id):
     proposals = job.proposals.all()
     
     if request.method == 'POST':
+        # Validación 1: El proyecto debe estar abierto
+        if job.status != 'OPEN':
+            messages.error(request, "Este proyecto ya no está disponible.")
+            return redirect('job_detail', job_id=job.id)
+            
+        user = request.user if request.user.is_authenticated else User.objects.first()
+        
+        # Validación 2: Evitar postulaciones duplicadas (Anti-spam)
+        if Proposal.objects.filter(job=job, professional=user).exists():
+            messages.warning(request, "Ya te has postulado a este proyecto anteriormente.")
+            return redirect('job_detail', job_id=job.id)
+
         price = request.POST.get('price')
         time_est = request.POST.get('estimated_time')
         cover = request.POST.get('cover_letter', '')
         
+        # Crear propuesta exitosa
         Proposal.objects.create(
-            job=job,
-            professional=request.user if request.user.is_authenticated else User.objects.first(),
-            price=price,
-            estimated_time=time_est,
-            cover_letter=cover,
-            status='PENDING'
+            job=job, professional=user, price=price,
+            estimated_time=time_est, cover_letter=cover, status='PENDING'
         )
+        messages.success(request, "¡Propuesta enviada con éxito!")
         return redirect('job_detail', job_id=job.id)
 
     return render(request, 'marketplace/job_detail.html', {'job': job, 'proposals': proposals})
