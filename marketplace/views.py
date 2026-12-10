@@ -1,4 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.contrib.auth.decorators import login_required  # <-- IMPORTACIÓN QUE FALTABA
 from .models import JobRequest, Proposal, TradeCategory
 from django.contrib.auth.models import User
 from workspace.models import Project, Milestone
@@ -32,7 +33,7 @@ def job_board(request):
         if dist <= radius_km:
             filtered_jobs.append({'job': job, 'distance': round(dist, 1), 'lat': job_coords[0], 'lng': job_coords[1]})
             
-    # --- LÃ³gica de Recomendaciones Inteligentes ---
+    # Lógica de Recomendaciones Inteligentes
     suggested_jobs = []
     if not filtered_jobs and request.user.is_authenticated and hasattr(request.user, 'profile'):
         profile = request.user.profile
@@ -44,10 +45,8 @@ def job_board(request):
         matched_jobs = []
         for job in all_jobs:
             score = 0
-            # Coincidencia de especialidad
             if job.specialty and job.specialty in my_specialties:
                 score += 50
-            # Coincidencia de habilidades
             job_skills = extract_skills(job.required_skills)
             overlap = set(my_skills).intersection(set(job_skills))
             if job_skills and overlap:
@@ -56,10 +55,8 @@ def job_board(request):
             if score > 0:
                 matched_jobs.append(job)
                 
-        # Tomamos las 3 mejores recomendaciones
         suggested_jobs = matched_jobs[:3]
         
-    # Si no hay recomendaciones (ej. no estÃ¡ logueado), mostramos las mÃ¡s recientes
     if not suggested_jobs:
         suggested_jobs = JobRequest.objects.filter(status='OPEN').order_by('-created_at')[:3]
 
@@ -103,7 +100,6 @@ def accept_proposal(request, proposal_id):
     proposal.status = 'ACCEPTED'
     proposal.save()
     
-    # CORRECCIÃ“N: Eliminado 'skills_used' que causaba el error
     project = Project.objects.create(
         job=job,
         professional=proposal.professional,
@@ -113,12 +109,11 @@ def accept_proposal(request, proposal_id):
     )
     Milestone.objects.create(project=project, title="Inicio del trabajo", description=f"Sede: {job.location}")
     
-    # Redirigir directamente al Timeline del proyecto
     return redirect('project_detail', project_id=project.id)
+
 @login_required(login_url='/users/login/')
 def edit_job_request(request, job_id):
     job = get_object_or_404(JobRequest, id=job_id)
-    # Solo el creador puede editarlo
     if request.user != job.client:
         return redirect('client_dashboard')
         
