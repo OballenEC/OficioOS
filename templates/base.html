@@ -8,8 +8,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <style>
         body { background-color: #f8f9fa; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; overflow-x: hidden; }
+        
+        /* Navbar limpia */
         .navbar { background-color: #0d1117; border-bottom: 3px solid #0d6efd; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-        .navbar-brand { color: #fff; font-weight: 800; letter-spacing: 1px; }
+        .navbar-brand { color: #fff; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
+        .navbar-brand:hover { color: #fff; }
         
         /* Efecto Glassmorphism para las tarjetas */
         .card { border-radius: 16px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.6); transition: transform 0.3s ease, box-shadow 0.3s ease; }
@@ -18,7 +21,8 @@
         /* Fondo de herramientas */
         .bg-tools { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; }
         .tool-icon { position: absolute; color: #0d6efd; opacity: 0.05; }
-            /* Botón Flotante de Mensajes */
+
+        /* Botón Flotante de Mensajes */
         .fab-chat {
             position: fixed;
             bottom: 30px;
@@ -37,150 +41,106 @@
             transition: all 0.3s ease;
             text-decoration: none;
         }
-        .fab-chat:hover {
-            transform: scale(1.1) rotate(5deg);
-            color: white;
-            box-shadow: 0 8px 25px rgba(13, 110, 253, 0.6);
-        }
+        .fab-chat:hover { transform: scale(1.1) rotate(5deg); color: white; box-shadow: 0 8px 25px rgba(13, 110, 253, 0.6); }
         .fab-badge {
-            position: absolute;
-            top: 0;
-            right: 0;
-            background-color: #dc3545;
-            color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid white;
+            position: absolute; top: 0; right: 0; background-color: #dc3545; color: white; border-radius: 50%;
+            width: 20px; height: 20px; font-size: 12px; display: flex; align-items: center; justify-content: center; border: 2px solid white;
         }
     </style>
 </head>
 <body>
-    <!-- Fondo de Herramientas (24 ÃƒÂ­conos) -->
-    <div class="bg-tools" id="toolBackground">
-        <!-- Generamos 24 ÃƒÂ­conos de forma dinÃƒÂ¡mica en JS para no llenar el HTML -->
-    </div>
+    <!-- Fondo de Herramientas -->
+    <div class="bg-tools" id="toolBackground"></div>
 
     <nav class="navbar navbar-expand-lg mb-4 sticky-top">
-        <div class="container">
-            <a class="navbar-brand" href="/workspace/dashboard/"><i class="bi bi-tools text-primary"></i> OficioOS</a>
-            <div class="ms-auto d-flex align-items-center">
-                {% if user.is_authenticated %}
-                    <a href="/workspace/dashboard/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3"><i class="bi bi-speedometer2"></i> Panel Pro</a>
-                    <a href="/workspace/client-dashboard/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3"><i class="bi bi-person-lines-fill"></i> Panel Cliente</a>
-                    <a href="/market/board/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3"><i class="bi bi-geo-alt"></i> Radar</a>
-                    <div class="dropdown ms-2">
-                        <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle me-1"></i> {{ user.username }}
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li><a class="dropdown-item" href="/users/profile/">Mi Perfil</a></li>
-                            {% if user.is_staff %}
-                                <li><a class="dropdown-item text-primary" href="/admin/">Panel Admin</a></li>
-                            {% endif %}
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/">Cerrar SesiÃ³n</a></li>
-                        </ul>
-                    </div>
-                {% else %}
-                    <a href="/market/board/" class="btn btn-outline-light btn-sm me-2 rounded-pill px-3">Explorar</a>
-                    <a href="/users/login/" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold">Iniciar SesiÃ³n</a>
-                {% endif %}
+        <div class="container-fluid px-4">
+            <a class="navbar-brand" href="/workspace/dashboard/">
+                <i class="bi bi-tools text-primary"></i> OficioOS
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="ms-auto d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    {% if user.is_authenticated %}
+                        <a href="/workspace/dashboard/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-speedometer2"></i> Panel Pro</a>
+                        <a href="/workspace/client-dashboard/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-person-lines-fill"></i> Panel Cliente</a>
+                        <a href="/market/board/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-geo-alt"></i> Radar</a>
+                        
+                        <div class="dropdown ms-2">
+                            <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle me-1"></i> {{ user.username }}
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                <li><h6 class="dropdown-header">Mis Accesos</h6></li>
+                                <li><a class="dropdown-item" href="/workspace/dashboard/"><i class="bi bi-tools text-primary"></i> Panel Profesional</a></li>
+                                <li><a class="dropdown-item" href="/workspace/client-dashboard/"><i class="bi bi-briefcase text-success"></i> Panel Cliente</a></li>
+                                <li><a class="dropdown-item" href="/users/profile/"><i class="bi bi-person-badge"></i> Mi Perfil Público</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                {% if user.is_staff %}
+                                    <li><a class="dropdown-item text-primary" href="/admin/"><i class="bi bi-shield-lock"></i> Panel Admin (Django)</a></li>
+                                {% endif %}
+                                <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="/market/board/" class="btn btn-outline-light btn-sm rounded-pill px-3">Explorar</a>
+                        <a href="/users/login/" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold">Iniciar Sesión</a>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
+
     <div class="container pb-5" style="position: relative; z-index: 1;">
         {% block content %}{% endblock %}
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- Script de AnimaciÃƒÂ³n de Fondo -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const bgContainer = document.getElementById('toolBackground');
-            const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
-            const tools = [];
-
-            // 1. Crear 24 herramientas distribuidas
-            for (let i = 0; i < 24; i++) {
-                const iconDiv = document.createElement('i');
-                iconDiv.className = `bi bi-${icons[i % icons.length]} tool-icon`;
-                // TamaÃƒÂ±os aleatorios entre 4rem y 9rem
-                const size = Math.random() * 5 + 4; 
-                iconDiv.style.fontSize = `${size}rem`;
-                bgContainer.appendChild(iconDiv);
-                
-                // ConfiguraciÃƒÂ³n inicial de cada herramienta
-                tools.push({
-                    element: iconDiv,
-                    x: Math.random() * (window.innerWidth - 100),
-                    y: Math.random() * (window.innerHeight - 100),
-                    vx: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.8 + 0.3), // Velocidad X
-                    vy: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.8 + 0.3), // Velocidad Y
-                    rotation: Math.random() * 360
-                });
-            }
-
-            // 2. FunciÃƒÂ³n de animaciÃƒÂ³n (Bucle)
-            function animate() {
-                tools.forEach(tool => {
-                    const el = tool.element;
-                    const width = el.offsetWidth;
-                    const height = el.offsetHeight;
-
-                    // Mover
-                    tool.x += tool.vx;
-                    tool.y += tool.vy;
-                    tool.rotation += tool.vx * 0.5; // RotaciÃƒÂ³n continua suave
-
-                    // Detectar rebote en bordes X
-                    if (tool.x <= 0) {
-                        tool.x = 0;
-                        tool.vx *= -1;
-                    } else if (tool.x + width >= window.innerWidth) {
-                        tool.x = window.innerWidth - width;
-                        tool.vx *= -1;
-                    }
-
-                    // Detectar rebote en bordes Y
-                    if (tool.y <= 0) {
-                        tool.y = 0;
-                        tool.vy *= -1;
-                    } else if (tool.y + height >= window.innerHeight) {
-                        tool.y = window.innerHeight - height;
-                        tool.vy *= -1;
-                    }
-
-                    // Aplicar estilos
-                    el.style.left = `${tool.x}px`;
-                    el.style.top = `${tool.y}px`;
-                    el.style.transform = `rotate(${tool.rotation}deg)`;
-                });
-
-                requestAnimationFrame(animate);
-            }
-
-            // Iniciar animaciÃƒÂ³n
-            animate();
-
-            // Ajustar posiciones si se redimensiona la ventana
-            window.addEventListener('resize', () => {
-                tools.forEach(tool => {
-                    if (tool.x > window.innerWidth) tool.x = window.innerWidth - 100;
-                    if (tool.y > window.innerHeight) tool.y = window.innerHeight - 100;
-                });
-            });
-        });
-    </script>
     {% if user.is_authenticated %}
     <a href="/workspace/inbox/" class="fab-chat" title="Mensajes de Proyectos">
         <i class="bi bi-chat-dots-fill"></i>
         <span class="fab-badge">1</span>
     </a>
     {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Script de Animación de Fondo -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const bgContainer = document.getElementById('toolBackground');
+            if(!bgContainer) return;
+            const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
+            const tools = [];
+            for (let i = 0; i < 24; i++) {
+                const iconDiv = document.createElement('i');
+                iconDiv.className = `bi bi-${icons[i % icons.length]} tool-icon`;
+                const size = Math.random() * 5 + 4; 
+                iconDiv.style.fontSize = `${size}rem`;
+                bgContainer.appendChild(iconDiv);
+                tools.push({
+                    element: iconDiv,
+                    x: Math.random() * (window.innerWidth - 100), y: Math.random() * (window.innerHeight - 100),
+                    vx: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.8 + 0.3),
+                    vy: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.8 + 0.3),
+                    rotation: Math.random() * 360
+                });
+            }
+            function animate() {
+                tools.forEach(tool => {
+                    const el = tool.element;
+                    const width = el.offsetWidth; const height = el.offsetHeight;
+                    tool.x += tool.vx; tool.y += tool.vy; tool.rotation += tool.vx * 0.5;
+                    if (tool.x <= 0) { tool.x = 0; tool.vx *= -1; } else if (tool.x + width >= window.innerWidth) { tool.x = window.innerWidth - width; tool.vx *= -1; }
+                    if (tool.y <= 0) { tool.y = 0; tool.vy *= -1; } else if (tool.y + height >= window.innerHeight) { tool.y = window.innerHeight - height; tool.vy *= -1; }
+                    el.style.left = `${tool.x}px`; el.style.top = `${tool.y}px`; el.style.transform = `rotate(${tool.rotation}deg)`;
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        });
+    </script>
 </body>
 </html>
