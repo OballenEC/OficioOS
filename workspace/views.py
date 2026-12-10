@@ -2,6 +2,7 @@
 from .models import Project, Milestone
 from marketplace.models import JobRequest
 from users.models import ProfessionalProfile
+from users.matching import extract_skills
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 import qrcode
@@ -14,35 +15,52 @@ def professional_dashboard(request):
         raw_text = request.POST.get('raw_text')
         client_name = request.POST.get('client_name', 'Cliente Demo')
         location = request.POST.get('location', 'CDMX')
+        required_skills = request.POST.get('required_skills', '')
         
         job = JobRequest.objects.create(
             title=f"Servicio para {client_name}",
             description=raw_text,
             budget=500.00,
             location=location,
-            client=request.user # Asignamos al usuario logueado como cliente
+            required_skills=required_skills,
+            client=request.user
         )
         project = Project.objects.create(
             job=job,
             total=500.00,
             status='PENDING',
             professional=request.user,
-            client=request.user
+            client=request.user,
+            skills_used=required_skills
         )
         Milestone.objects.create(project=project, title="Diagnóstico y Materiales", description="Revisión inicial.")
         Milestone.objects.create(project=project, title="Ejecución del trabajo", description="Instalación.")
         
         return redirect('dashboard')
 
-    # Filtrar proyectos solo del usuario logueado
-    projects = Project.objects.filter(professional=request.user).order_by('-created_at') | Project.objects.all()[:1] # Fallback para demo
-    projects = list(set(projects)) # Eliminar duplicados
+    projects = Project.objects.filter(professional=request.user).order_by('-created_at')
     
-    profile, created = ProfessionalProfile.objects.get_or_create(user=request.user)
+    # Lógica de Recomendación Inteligente (Matching)
+    profile, _ = ProfessionalProfile.objects.get_or_create(user=request.user)
+    my_skills = extract_skills(profile.skills)
     
+    recommended_jobs = []
+    open_jobs = JobRequest.objects.filter(status='OPEN')
+    for job in open_jobs:
+        req_skills = extract_skills(job.required_skills)
+        overlap = set(my_skills).intersection(set(req_skills))
+        if overlap:
+            score = int((len(overlap) / len(req_skills)) * 100)
+            job.match_score = score
+            recommended_jobs.append(job)
+    
+    # Ordenar por mayor coincidencia
+    recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
+
     return render(request, 'workspace/dashboard.html', {
         'projects': projects,
-        'profile': profile
+        'profile': profile,
+        'recommended_jobs': recommended_jobs[:3] # Top 3
     })
 
 def complete_milestone(request, milestone_id):

@@ -3,7 +3,7 @@
 <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
     <div>
         <h2 class="fw-bold">Panel de Proyectos</h2>
-        <p class="text-muted">Bienvenido, {{ request.user.username|default:"Invitado" }} (Rol: Profesional)</p>
+        <p class="text-muted">Bienvenido, {{ request.user.username|default:"Invitado" }}</p>
     </div>
     <div>
         <a href="/users/profile/" class="btn btn-outline-secondary me-2">Ver mi Perfil</a>
@@ -13,6 +13,32 @@
     </div>
 </div>
 
+<!-- Recomendaciones Inteligentes -->
+{% if recommended_jobs %}
+<div class="card border-0 shadow-sm mb-4 bg-primary bg-opacity-10">
+    <div class="card-body">
+        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-stars"></i> Trabajos Recomendados para ti</h5>
+        <div class="row">
+            {% for job in recommended_jobs %}
+            <div class="col-md-4 mb-2">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="badge bg-success">{{ job.match_score }}% Match</span>
+                            <span class="text-muted small">${{ job.budget }}</span>
+                        </div>
+                        <h6 class="fw-bold text-dark">{{ job.title }}</h6>
+                        <a href="/market/job/{{ job.id }}/" class="btn btn-sm btn-outline-primary w-100 mt-2">Ver Trabajo</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<h4 class="fw-bold mb-3 mt-4">Mis Proyectos Activos</h4>
 <div class="row">
     {% for project in projects %}
     <div class="col-md-6 mb-4">
@@ -27,7 +53,6 @@
                     {% endif %}
                 </div>
                 <h6 class="card-subtitle mb-3 text-muted"><i class="bi bi-person"></i> {{ project.job.client.username }} | <i class="bi bi-geo-alt"></i> {{ project.job.location }}</h6>
-                <p class="card-text text-secondary small">{{ project.job.description|truncatechars:80 }}</p>
                 
                 <div class="mt-3 mb-4 bg-light p-3 rounded">
                     <h6 class="small fw-bold text-uppercase text-muted mb-2">Seguimiento (Hitos)</h6>
@@ -45,12 +70,9 @@
                                 <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="badge bg-primary text-decoration-none">Completar</a>
                             {% endif %}
                         </li>
-                        {% empty %}
-                        <li class="small text-muted">Sin hitos registrados</li>
                         {% endfor %}
                     </ul>
                 </div>
-
                 <div class="d-flex justify-content-between align-items-center mt-auto">
                     <h4 class="text-success mb-0 fw-bold">${{ project.total }}</h4>
                     {% if project.status != 'PAID' %}
@@ -61,14 +83,13 @@
         </div>
     </div>
     {% empty %}
-    <div class="col-12 text-center mt-5 py-5">
-        <h4 class="text-muted">No tienes proyectos activos</h4>
-        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#aiModal">Crear mi primer proyecto con IA</button>
+    <div class="col-12 text-center py-4">
+        <p class="text-muted">No tienes proyectos activos.</p>
     </div>
     {% endfor %}
 </div>
 
-<!-- Modal de IA (Arreglado) -->
+<!-- Modal de IA -->
 <div class="modal fade" id="aiModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content border-0 shadow">
@@ -79,7 +100,6 @@
       <form method="POST" action="{% url 'dashboard' %}">
           {% csrf_token %}
           <div class="modal-body p-4">
-            <p class="text-muted small mb-4">Pega el mensaje del cliente. La IA extraerá los hitos y el presupuesto.</p>
             <div class="mb-3">
                 <label class="form-label fw-bold">Nombre del Cliente</label>
                 <input type="text" name="client_name" class="form-control" placeholder="Ej. Sra. María" required>
@@ -94,8 +114,12 @@
                 </select>
             </div>
             <div class="mb-3">
+                <label class="form-label fw-bold">Habilidades Requeridas</label>
+                <input type="text" name="required_skills" class="form-control" placeholder="Ej. Electricidad, Plomería" required>
+            </div>
+            <div class="mb-3">
                 <label class="form-label fw-bold">Mensaje de WhatsApp</label>
-                <textarea name="raw_text" class="form-control" rows="3" placeholder="Ej. Se rompió el tubo del baño..." required></textarea>
+                <textarea name="raw_text" class="form-control" rows="3" required></textarea>
             </div>
           </div>
           <div class="modal-footer border-0 bg-light">

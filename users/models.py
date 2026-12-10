@@ -6,6 +6,7 @@ class ProfessionalProfile(models.Model):
     bio = models.TextField(blank=True)
     location = models.CharField(max_length=255, blank=True)
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=5.00)
+    skills = models.TextField(blank=True, help_text="Habilidades separadas por coma (ej. Electricidad, Plomería)")
     
     def __str__(self):
         return f"Perfil de {self.user.username}"
@@ -19,3 +20,13 @@ class Credential(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.professional.user.username}"
+
+class Recommendation(models.Model):
+    professional = models.ForeignKey(ProfessionalProfile, on_delete=models.CASCADE, related_name='recommendations')
+    client_name = models.CharField(max_length=100)
+    comment = models.TextField()
+    rating = models.PositiveSmallIntegerField(default=5)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Recomendación de {self.client_name} para {self.professional.user.username}"

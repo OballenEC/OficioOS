@@ -1,37 +1,50 @@
 ﻿{% extends 'base.html' %}
 {% block content %}
 <div class="row mt-4">
-    <!-- Columna Izquierda: Detalles -->
     <div class="col-md-8">
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-body p-4 p-md-5">
-                <span class="text-muted small fw-bold text-uppercase">Detalles del Proyecto</span>
-                <h2 class="fw-bold mb-3 mt-1">{{ job.title }}</h2>
+                <h2 class="fw-bold mb-3">{{ job.title }}</h2>
                 <p class="text-secondary fs-5 mb-4">{{ job.description }}</p>
-                
-                <h6 class="fw-bold mt-4 mb-3">Habilidades requeridas</h6>
+                <h6 class="fw-bold mt-4 mb-3">Habilidades Requeridas</h6>
                 <div class="mb-4">
-                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary me-2 px-3 py-2 rounded-pill">Reparación</span>
-                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary px-3 py-2 rounded-pill">Mantenimiento</span>
+                    {% for skill in job.required_skills.split %}
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary me-1 px-3 py-2 rounded-pill">{{ skill }}</span>
+                    {% endfor %}
                 </div>
 
-                <h6 class="fw-bold mt-5 mb-3">Propuestas de Profesionales</h6>
+                <h6 class="fw-bold mt-5 mb-3">Profesionales Recomendados (Matching)</h6>
+                <div class="row">
+                    {% for profile, score, overlap in matching_pros %}
+                    <div class="col-md-6 mb-3">
+                        <div class="card border shadow-sm h-100">
+                            <div class="card-body">
+                                <h6 class="fw-bold">{{ profile.user.username }}</h6>
+                                <p class="small text-muted mb-1">Coincidencia: <strong>{{ score|floatformat:0 }}%</strong></p>
+                                <p class="small mb-2">Habilidades en común: 
+                                    {% for s in overlap %}<span class="badge bg-success">{{ s }}</span> {% endfor %}
+                                </p>
+                                <a href="/users/profile/{{ profile.user.id }}/" class="btn btn-sm btn-outline-dark">Ver Perfil</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No hay profesionales con estas habilidades todavía.</p>
+                    {% endfor %}
+                </div>
+
+                <h6 class="fw-bold mt-5 mb-3">Propuestas Recibidas</h6>
                 {% for proposal in proposals %}
                 <div class="card border border-light bg-light mb-3 shadow-sm">
                     <div class="card-body d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center">
-                            <div class="bg-secondary text-white rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 45px; height: 45px; font-weight: bold;">
-                                {{ proposal.professional.username|first|upper }}
-                            </div>
-                            <div>
-                                <h6 class="fw-bold mb-0">{{ proposal.professional.username }}</h6>
-                                <p class="text-muted small mb-0">Tiempo: {{ proposal.estimated_time }}</p>
-                            </div>
+                        <div>
+                            <h6 class="fw-bold mb-1">{{ proposal.professional.username }}</h6>
+                            <p class="text-muted small mb-0">Tiempo: {{ proposal.estimated_time }}</p>
                         </div>
                         <div class="text-end">
                             <h5 class="text-success mb-1 fw-bold">${{ proposal.price }}</h5>
                             {% if proposal.status == 'PENDING' %}
-                                <a href="/market/accept/{{ proposal.id }}/" class="btn btn-sm btn-success fw-bold">Aceptar Propuesta</a>
+                                <a href="/market/accept/{{ proposal.id }}/" class="btn btn-sm btn-success fw-bold">Aceptar</a>
                             {% else %}
                                 <span class="badge bg-success">Contratado ✅</span>
                             {% endif %}
@@ -39,19 +52,16 @@
                     </div>
                 </div>
                 {% empty %}
-                <div class="alert alert-light border text-center">Sé el primero en postularte a este trabajo.</div>
+                <div class="alert alert-light border text-center">Aún no hay propuestas.</div>
                 {% endfor %}
             </div>
         </div>
     </div>
 
-    <!-- Columna Derecha: Formulario Sticky (Como Upwork) -->
     <div class="col-md-4">
         <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
             <div class="card-body p-4">
-                <h5 class="fw-bold mb-1">Postúlate a este trabajo</h5>
-                <p class="text-muted small mb-4">Envía tu propuesta y asegura el proyecto.</p>
-                
+                <h5 class="fw-bold mb-1">Postúlate</h5>
                 <form method="POST">
                     {% csrf_token %}
                     <div class="mb-3">
@@ -62,73 +72,10 @@
                         <label class="form-label fw-bold small text-muted">Tiempo de entrega</label>
                         <input type="text" name="estimated_time" class="form-control bg-light" placeholder="Ej. 2 días hábiles" required>
                     </div>
-                    
-                    <!-- Botón para abrir el modal de Portafolio -->
-                    <div class="mb-4 text-center">
-                        <button type="button" class="btn btn-outline-secondary w-100" data-bs-toggle="modal" data-bs-target="#portfolioModal">
-                            <i class="bi bi-paperclip"></i> Adjuntar Portafolio / Referencias
-                        </button>
-                    </div>
-
-                    <!-- Simulación del textarea que Upwork usa para cover letter -->
-                    <textarea name="portfolio_ref" class="d-none" id="portfolio_ref_text">Portafolio adjunto.</textarea>
-
                     <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold rounded-pill">Enviar Propuesta</button>
                 </form>
             </div>
         </div>
     </div>
-</div>
-
-<!-- Modal de Portafolio (Estilo Upwork) -->
-<div class="modal fade" id="portfolioModal" tabindex="-1">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content border-0 shadow-lg">
-      <div class="modal-header border-bottom">
-        <h5 class="modal-title fw-bold">Adjuntar Evidencias a tu Propuesta</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body p-4">
-        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
-          <li class="nav-item"><a class="nav-link active fw-bold" data-bs-toggle="tab" href="#portfolio">Proyectos (Portafolio)</a></li>
-          <li class="nav-item"><a class="nav-link fw-bold" data-bs-toggle="tab" href="#certificados">Certificaciones</a></li>
-        </ul>
-        <div class="tab-content">
-          <div class="tab-pane fade show active" id="portfolio">
-            <div class="border rounded p-3 d-flex align-items-center mb-3">
-                <i class="bi bi-image text-primary fs-3 me-3"></i>
-                <div>
-                    <h6 class="fw-bold mb-0">Trabajo de Electricidad Residencial</h6>
-                    <p class="text-muted small mb-0">Completado en CDMX</p>
-                </div>
-                <input class="form-check-input ms-auto" type="checkbox" checked>
-            </div>
-            <div class="border rounded p-3 d-flex align-items-center">
-                <i class="bi bi-image text-primary fs-3 me-3"></i>
-                <div>
-                    <h6 class="fw-bold mb-0">Mantenimiento de Tablero Industrial</h6>
-                    <p class="text-muted small mb-0">Completado en Edomex</p>
-                </div>
-                <input class="form-check-input ms-auto" type="checkbox">
-            </div>
-          </div>
-          <div class="tab-pane fade" id="certificados">
-             <div class="border rounded p-3 d-flex align-items-center">
-                <i class="bi bi-patch-check text-success fs-3 me-3"></i>
-                <div>
-                    <h6 class="fw-bold mb-0">Certificación en Instalaciones Eléctricas</h6>
-                    <p class="text-muted small mb-0">Emitido por la STPS</p>
-                </div>
-                <input class="form-check-input ms-auto" type="checkbox" checked>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer border-top bg-light">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-        <button type="button" class="btn btn-primary fw-bold" data-bs-dismiss="modal">Adjuntar Seleccionados</button>
-      </div>
-    </div>
-  </div>
 </div>
 {% endblock %}
