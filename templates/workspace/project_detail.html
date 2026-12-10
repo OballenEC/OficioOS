@@ -26,7 +26,7 @@
         <div class="row">
             <!-- Columna Izquierda: Timeline de Hitos y Evidencias -->
             <div class="col-lg-7 mb-4">
-                <h5 class="fw-bold mb-4"><i class="bi bi-diagram-3 text-primary"></i> LÃ­nea de Tiempo y Entregables</h5>
+                <h5 class="fw-bold mb-4"><i class="bi bi-diagram-3 text-primary"></i> LÃƒÂ­nea de Tiempo y Entregables</h5>
                 
                 <div class="timeline">
                     {% for milestone in project.milestones.all %}
@@ -74,34 +74,32 @@
                     {% endfor %}
                 </div>
 
-                <!-- SecciÃ³n de RecomendaciÃ³n (Solo si el proyecto estÃ¡ Pagado) -->
+                <!-- SecciÃƒÂ³n de RecomendaciÃƒÂ³n (Solo si el proyecto estÃƒÂ¡ Pagado) -->
                 {% if project.status == 'PAID' %}
                 <div class="card border-0 shadow-sm mb-4 bg-primary bg-opacity-10 ms-4">
                     <div class="card-body p-4">
-                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-star-fill"></i> Dejar RecomendaciÃ³n al Profesional</h5>
+                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-star-fill"></i> Dejar RecomendaciÃƒÂ³n al Profesional</h5>
                         <form method="POST">
                             {% csrf_token %}
                             <div class="mb-3">
-                                <label class="form-label small fw-bold">CalificaciÃ³n (1-5)</label>
+                                <label class="form-label small fw-bold">CalificaciÃƒÂ³n (1-5)</label>
                                 <input type="number" name="recommendation_rating" class="form-control bg-white" min="1" max="5" value="5" required>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-bold">Comentario</label>
                                 <textarea name="recommendation_comment" class="form-control bg-white" rows="2" placeholder="Excelente trabajo..." required></textarea>
                             </div>
-                            <button type="submit" class="btn btn-primary fw-bold rounded-pill w-100">Publicar ReseÃ±a</button>
+                            <button type="submit" class="btn btn-primary fw-bold rounded-pill w-100">Publicar ReseÃƒÂ±a</button>
                         </form>
                     </div>
                 </div>
                 {% endif %}
             </div>
 
-            <!-- Columna Derecha: Chat / MensajerÃ­a -->
+            <!-- Columna Derecha: Chat / MensajerÃƒÂ­a -->
             <div class="col-lg-5 mb-4">
                 <div class="card border-0 shadow-sm h-100 d-flex flex-column" style="max-height: 600px;">
-                    <div class="card-header bg-white border-bottom py-3">
-                        <h5 class="mb-0 fw-bold"><i class="bi bi-chat-dots text-primary"></i> Mensajes del Proyecto</h5>
-                    </div>
+                    <div class="card-header bg-transparent border-bottom py-3"><h5 class="mb-0 fw-bold"><i class="bi bi-chat-dots text-primary"></i> Mensajes del Proyecto</h5></div>
                     <div class="card-body overflow-auto bg-light flex-grow-1" id="chatBox">
                         {% for msg in project.messages.all %}
                         <div class="mb-3 {% if msg.sender == request.user %}text-end{% endif %}">
@@ -115,11 +113,11 @@
                         {% empty %}
                         <div class="text-center text-muted mt-5">
                             <i class="bi bi-chat-square-text fs-1 opacity-50"></i>
-                            <p class="mt-2">AÃºn no hay mensajes. Inicia la conversaciÃ³n.</p>
+                            <p class="mt-2">AÃƒÂºn no hay mensajes. Inicia la conversaciÃƒÂ³n.</p>
                         </div>
                         {% endfor %}
                     </div>
-                    <div class="card-footer bg-white border-top py-3">
+                    <div class="card-footer bg-transparent border-top py-3">
                         <form method="POST" class="d-flex align-items-center">
     {% csrf_token %}
     <input type="text" name="message_content" class="form-control me-2 rounded-pill bg-light border-0 px-4" placeholder="Escribe un mensaje..." required style="height: 45px;">
