@@ -38,15 +38,18 @@ def professional_dashboard(request):
         
         return redirect('dashboard')
 
+    # 1. Proyectos activos (Mis trabajos)
     projects = Project.objects.filter(professional=request.user).order_by('-created_at')
     
-    # Lógica de Recomendación Inteligente (Matching)
+    # 2. Todos los trabajos abiertos (para el Feed)
+    all_jobs = JobRequest.objects.filter(status='OPEN').order_by('-created_at')
+    
+    # 3. Lógica de Recomendación Inteligente (Matching)
     profile, _ = ProfessionalProfile.objects.get_or_create(user=request.user)
     my_skills = extract_skills(profile.skills)
     
     recommended_jobs = []
-    open_jobs = JobRequest.objects.filter(status='OPEN')
-    for job in open_jobs:
+    for job in all_jobs:
         req_skills = extract_skills(job.required_skills)
         overlap = set(my_skills).intersection(set(req_skills))
         if overlap:
@@ -60,7 +63,8 @@ def professional_dashboard(request):
     return render(request, 'workspace/dashboard.html', {
         'projects': projects,
         'profile': profile,
-        'recommended_jobs': recommended_jobs[:3] # Top 3
+        'recommended_jobs': recommended_jobs,
+        'all_jobs': all_jobs,
     })
 
 def complete_milestone(request, milestone_id):
