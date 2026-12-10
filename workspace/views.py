@@ -56,7 +56,7 @@ def professional_dashboard(request):
             recommended_jobs.append(job)
     recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
 
-    # CatÃ¡logo para el formulario
+    # CatÃƒÂ¡logo para el formulario
     categories = TradeCategory.objects.all()
     specialties_json = {}
     for cat in categories:
@@ -105,3 +105,8 @@ def client_payment_portal(request, milestone_id):
         except Exception as e:
             print(f"Error: {e}")
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
+@login_required(login_url='/admin/login/')
+def client_dashboard(request):
+    # Obtenemos los trabajos publicados por este cliente (usuario logueado)
+    jobs = JobRequest.objects.filter(client=request.user).order_by('-created_at')
+    return render(request, 'workspace/client_dashboard.html', {'jobs': jobs})

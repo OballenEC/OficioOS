@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+    <div>
+        <h2 class="fw-bold">Panel de Cliente</h2>
+        <p class="text-muted">Revisa las propuestas de los profesionales y contrata al mejor.</p>
+    </div>
+    <div>
+        <a href="/users/client/" class="btn btn-outline-secondary me-2">Mi Perfil de Cliente</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        {% for job in jobs %}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-bottom pt-4 pb-3 px-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary mb-2">{{ job.category.name|default:"General" }}</span>
+                        <h4 class="fw-bold text-dark mb-1">{{ job.title }}</h4>
+                        <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-danger"></i> {{ job.location }} | Presupuesto base: ${{ job.budget }}</p>
+                    </div>
+                    {% if job.status == 'OPEN' %}
+                        <span class="badge bg-success px-3 py-2 rounded-pill">Recibiendo Propuestas</span>
+                    {% else %}
+                        <span class="badge bg-secondary px-3 py-2 rounded-pill">En Progreso</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body p-4 bg-light">
+                <h6 class="fw-bold mb-3 text-uppercase text-muted">Propuestas Recibidas ({{ job.proposals.count }})</h6>
+                
+                {% for proposal in job.proposals.all %}
+                <div class="card border-0 shadow-sm mb-3">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <!-- Perfil del Profesional -->
+                            <div class="col-md-3 border-end">
+                                <div class="d-flex align-items-center mb-2">
+                                    <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 50px; height: 50px; font-size: 20px;">
+                                        {{ proposal.professional.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <h6 class="fw-bold mb-0">{{ proposal.professional.username }}</h6>
+                                        <a href="/users/profile/{{ proposal.professional.id }}/" class="small text-decoration-none">Ver Perfil</a>
+                                    </div>
+                                </div>
+                                {% if proposal.status == 'ACCEPTED' %}
+                                    <span class="badge bg-success">Contratado</span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Cover Letter y Detalles -->
+                            <div class="col-md-6 py-3 py-md-0 px-md-4 border-end">
+                                <p class="small text-muted fst-italic mb-2">"{{ proposal.cover_letter|default:'Sin carta de presentación.' }}"</p>
+                                <p class="mb-0 text-dark"><strong>Tiempo estimado:</strong> {{ proposal.estimated_time }}</p>
+                            </div>
+                            
+                            <!-- Precio y Acción -->
+                            <div class="col-md-3 text-center">
+                                <h3 class="text-success fw-bold mb-3">${{ proposal.price }}</h3>
+                                {% if proposal.status == 'PENDING' %}
+                                    <a href="/market/accept/{{ proposal.id }}/" class="btn btn-primary w-100 fw-bold rounded-pill">Aceptar y Contratar</a>
+                                {% else %}
+                                    <button class="btn btn-secondary w-100 fw-bold rounded-pill" disabled>Propuesta Aceptada</button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4">
+                    <i class="bi bi-inbox text-muted fs-1"></i>
+                    <p class="text-muted mt-2">Aún no has recibido propuestas para este trabajo.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5 bg-white rounded shadow-sm">
+            <i class="bi bi-clipboard-x text-muted display-4"></i>
+            <h4 class="text-muted mt-3">No has publicado ningún trabajo todavía.</h4>
+            <p class="text-muted">Ve al Radar o crea un proyecto para empezar a recibir propuestas.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
