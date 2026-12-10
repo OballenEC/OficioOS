@@ -1,4 +1,4 @@
-﻿from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, get_object_or_404, redirect
 from .models import ProfessionalProfile, ClientProfile
 from .forms import ProfessionalProfileForm, ClientProfileForm
 from workspace.models import Project, Milestone
@@ -14,7 +14,7 @@ def professional_profile(request, user_id=None):
         profile = ProfessionalProfile.objects.filter(user=request.user).first() or ProfessionalProfile.objects.first()
         if not profile:
             user, _ = User.objects.get_or_create(username='admin')
-            profile = ProfessionalProfile.objects.create(user=user, bio="Electricista certificado.", location="CDMX", rating=4.9, skills="Electricidad, Plomería", experience_years=5)
+            profile = ProfessionalProfile.objects.create(user=user, bio="Electricista certificado.", location="CDMX", rating=4.9, skills="Electricidad, PlomerÃ­a", experience_years=5)
     
     completed_projects = Project.objects.filter(professional=profile.user, status='PAID')
     credentials = profile.credentials.all()
@@ -76,8 +76,10 @@ def talent_search(request):
     })
 
 def invite_professional(request, user_id):
-    # Lógica para que un cliente invite directamente a un profesional
+    # LÃ³gica para que un cliente invite directamente a un profesional
     professional_user = get_object_or_404(User, id=user_id)
+    
+    # Aseguramos que el cliente tenga perfil
     client_profile, _ = ClientProfile.objects.get_or_create(user=request.user)
     
     if request.method == 'POST':
@@ -85,7 +87,7 @@ def invite_professional(request, user_id):
         description = request.POST.get('description')
         budget = request.POST.get('budget')
         
-        # Creamos el JobRequest (ya asignado)
+        # Creamos el JobRequest
         job = JobRequest.objects.create(
             title=title,
             description=description,
@@ -95,20 +97,29 @@ def invite_professional(request, user_id):
             status='IN_PROGRESS'
         )
         
-        # Creamos el Proyecto directamente para el profesional
-        Project.objects.create(
+        # Creamos el Proyecto directamente asignado al profesional
+        project = Project.objects.create(
             job=job,
             professional=professional_user,
             client=request.user,
             total=budget,
             status='PENDING'
         )
-        Milestone.objects.create(project=job.project, title="Inicio del trabajo", description="Acordado con el cliente.")
         
-        messages.success(request, f'Invitación enviada a {professional_user.username}.')
+        # Creamos un hito inicial para que el chat y el timeline funcionen
+        Milestone.objects.create(
+            project=project, 
+            title="Inicio del trabajo", 
+            description="Acordado con el cliente.",
+            amount=budget
+        )
+        
+        messages.success(request, f'InvitaciÃ³n enviada a {professional_user.username}. Revisa tu Timeline.')
         return redirect('dashboard')
         
     return render(request, 'users/invite_professional.html', {'professional': professional_user})
+
+from marketplace.models import TradeCategory
 
 def edit_professional_profile(request):
     profile, _ = ProfessionalProfile.objects.get_or_create(user=request.user)
@@ -120,7 +131,7 @@ def edit_professional_profile(request):
             return redirect('my_profile')
     else:
         form = ProfessionalProfileForm(instance=profile)
-    return render(request, 'users/edit_profile.html', {'form': form, 'title': 'Editar Perfil Profesional'})
+    return render(request, 'users/edit_profile.html', {'form': form, 'title': 'Editar Perfil Profesional', 'profile': profile, 'view_categories': TradeCategory.objects.prefetch_related('specialties').all()})
 
 def edit_client_profile(request):
     profile, _ = ClientProfile.objects.get_or_create(user=request.user)

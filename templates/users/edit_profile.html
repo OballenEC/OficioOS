@@ -1,38 +1,66 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block content %}
-<div class="row justify-content-center mt-4">
-    <div class="col-md-8">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-bottom py-3">
-                <h4 class="mb-0 fw-bold">{{ title }}</h4>
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-10">
+        <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="card-header bg-primary text-white border-0 py-3 px-4" style="border-radius: 20px 20px 0 0;">
+                <h4 class="mb-0 fw-bold"><i class="bi bi-person-gear"></i> {{ title }}</h4>
             </div>
-            <div class="card-body p-4 p-md-5">
+            <div class="card-body p-4 p-md-5 bg-white">
                 {% if messages %}
                     {% for message in messages %}
-                        <div class="alert alert-success alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
+                        <div class="alert alert-success">{{ message }}</div>
                     {% endfor %}
                 {% endif %}
 
                 <form method="POST">
                     {% csrf_token %}
-                    {% for field in form %}
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">{{ field.label }}</label>
-                            {{ field }}
-                            {% if field.help_text %}
-                                <div class="form-text text-muted small">{{ field.help_text }}</div>
-                            {% endif %}
-                            {% if field.errors %}
-                                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
-                            {% endif %}
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-bold">Sobre mí (Bio)</label>
+                            {{ form.bio }}
                         </div>
-                    {% endfor %}
-                    <div class="d-flex justify-content-between mt-5">
-                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">Cancelar</a>
-                        <button type="submit" class="btn btn-primary fw-bold px-5">Guardar Cambios</button>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Ubicación</label>
+                            {{ form.location }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">Años de Experiencia</label>
+                            {{ form.experience_years }}
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-bold">Habilidades Extras</label>
+                            {{ form.skills }}
+                            <div class="form-text">Separa tus habilidades con comas (ej. PLC, Redes, Domótica).</div>
+                        </div>
+                    </div>
+
+                    <!-- Sección de Especialidades Estilo Upwork -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold fs-5 mb-3"><i class="bi bi-tags-fill text-primary"></i> Especialidades</label>
+                        <p class="text-muted small mb-3">Selecciona las categorías y especialidades en las que trabajas.</p>
+                        
+                        <div class="row bg-light p-3 rounded border">
+                            {% for category in view_categories %}
+                            <div class="col-md-6 mb-3">
+                                <h6 class="fw-bold text-dark border-bottom pb-1 mb-2">{{ category.name }}</h6>
+                                {% for specialty in category.specialties.all %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="specialties" value="{{ specialty.id }}" id="spec_{{ specialty.id }}" {% if specialty in profile.specialties.all %}checked{% endif %}>
+                                        <label class="form-check-label" for="spec_{{ specialty.id }}">
+                                            {{ specialty.name }}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-5 pt-3 border-top">
+                        <a href="{% url 'my_profile' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
+                        <button type="submit" class="btn btn-primary fw-bold rounded-pill px-5 shadow">Guardar Cambios</button>
                     </div>
                 </form>
             </div>
