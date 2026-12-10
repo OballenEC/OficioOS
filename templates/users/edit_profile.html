@@ -1,54 +1,92 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="row justify-content-center mt-4 mb-5">
-    <div class="col-md-10">
-        <div class="card border-0 shadow-lg" style="border-radius: 20px;">
-            <div class="card-header bg-primary text-white border-0 py-3 px-4" style="border-radius: 20px 20px 0 0;">
-                <h4 class="mb-0 fw-bold"><i class="bi bi-person-gear"></i> {{ title }}</h4>
-            </div>
-            <div class="card-body p-4 p-md-5 bg-white">
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-success">{{ message }}</div>
-                    {% endfor %}
-                {% endif %}
-
-                <form method="POST">
-                    {% csrf_token %}
+<div class="container mt-4 mb-5">
+    <div class="row">
+        
+        <!-- COLUMNA IZQUIERDA: Resumen del Perfil (Estilo Upwork) -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 100px; border-radius: 16px;">
+                <div class="card-body text-center p-4">
+                    <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center mx-auto mb-3 shadow" style="width: 80px; height: 80px; font-size: 32px;">
+                        {{ request.user.username|first|upper }}
+                    </div>
+                    <h5 class="fw-bold mb-1">{{ request.user.username }}</h5>
+                    <p class="text-muted small mb-3">Perfil Profesional</p>
                     
-                    <div class="row mb-4">
-                        <div class="col-md-12 mb-3">
+                    <hr>
+                    
+                    <div class="text-start mt-3">
+                        <h6 class="small fw-bold text-muted text-uppercase mb-2">Progreso del Perfil</h6>
+                        <div class="progress mb-2" style="height: 8px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 75%;" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <p class="small text-muted mb-0">Completa tu perfil al 100% para destacar en el Radar.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: Formulario de Edición -->
+        <div class="col-md-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold mb-0">Editar Perfil Público</h3>
+                <a href="/users/profile/" class="btn btn-outline-secondary rounded-pill px-4">Ver Perfil Público</a>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <!-- SECCIÓN 1: Bio y Ubicación -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Información Básica</h5>
+                        
+                        <div class="mb-4">
                             <label class="form-label fw-bold">Sobre mí (Bio)</label>
-                            {{ form.bio }}
+                            <textarea name="bio" class="form-control bg-light" rows="4" placeholder="Describe tu experiencia, especialidades y cómo puedes ayudar a los clientes...">{{ form.bio.value|default:'' }}</textarea>
+                            <div class="form-text small">Un buen resumen aumenta tus posibilidades de ser contratado.</div>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Ubicación</label>
-                            {{ form.location }}
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-bold">Años de Experiencia</label>
-                            {{ form.experience_years }}
-                        </div>
-                        <div class="col-md-12 mb-3">
-                            <label class="form-label fw-bold">Habilidades Extras</label>
-                            {{ form.skills }}
-                            <div class="form-text">Separa tus habilidades con comas (ej. PLC, Redes, Domótica).</div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Ubicación</label>
+                                <input type="text" name="location" class="form-control bg-light" value="{{ form.location.value|default:'' }}" placeholder="Ej. CDMX, Guadalajara">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Años de Experiencia</label>
+                                <input type="number" name="experience_years" class="form-control bg-light" value="{{ form.experience_years.value|default:0 }}">
+                            </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- Sección de Especialidades Estilo Upwork -->
-                    <div class="mb-4">
-                        <label class="form-label fw-bold fs-5 mb-3"><i class="bi bi-tags-fill text-primary"></i> Especialidades</label>
-                        <p class="text-muted small mb-3">Selecciona las categorías y especialidades en las que trabajas.</p>
+                <!-- SECCIÓN 2: Habilidades -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Habilidades</h5>
+                        <p class="text-muted small mb-3">Añade habilidades específicas separadas por comas (ej. Cableado, Redes, PLC).</p>
                         
-                        <div class="row bg-light p-3 rounded border">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Habilidades Extra</label>
+                            <input type="text" name="skills" class="form-control bg-light form-control-lg" value="{{ form.skills.value|default:'' }}" placeholder="Ej. Domótica, Mantenimiento preventivo">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECCIÓN 3: Especialidades -->
+                <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold mb-3 border-bottom pb-2">Especialidades</h5>
+                        <p class="text-muted small mb-3">Selecciona las áreas en las que ofreces servicios. Esto ayudará a la IA a recomendarte.</p>
+                        
+                        <div class="row bg-light p-4 rounded border">
                             {% for category in view_categories %}
-                            <div class="col-md-6 mb-3">
-                                <h6 class="fw-bold text-dark border-bottom pb-1 mb-2">{{ category.name }}</h6>
+                            <div class="col-md-6 mb-4">
+                                <h6 class="fw-bold text-primary mb-2">{{ category.name }}</h6>
                                 {% for specialty in category.specialties.all %}
-                                    <div class="form-check">
+                                    <div class="form-check custom-checkbox mb-2">
                                         <input class="form-check-input" type="checkbox" name="specialties" value="{{ specialty.id }}" id="spec_{{ specialty.id }}" {% if specialty in profile.specialties.all %}checked{% endif %}>
-                                        <label class="form-check-label" for="spec_{{ specialty.id }}">
+                                        <label class="form-check-label text-dark" for="spec_{{ specialty.id }}">
                                             {{ specialty.name }}
                                         </label>
                                     </div>
@@ -57,14 +95,28 @@
                             {% endfor %}
                         </div>
                     </div>
+                </div>
 
-                    <div class="d-flex justify-content-between mt-5 pt-3 border-top">
-                        <a href="{% url 'my_profile' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
-                        <button type="submit" class="btn btn-primary fw-bold rounded-pill px-5 shadow">Guardar Cambios</button>
-                    </div>
-                </form>
-            </div>
+                <!-- Botón de Guardar (Sticky) -->
+                <div class="d-flex justify-content-end mb-5">
+                    <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold shadow" style="position: sticky; bottom: 20px;">
+                        <i class="bi bi-check-circle"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+
+<style>
+    /* Estilo personalizado para los checkboxes */
+    .custom-checkbox .form-check-input:checked {
+        background-color: #0d6efd;
+        border-color: #0d6efd;
+    }
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+</style>
 {% endblock %}
