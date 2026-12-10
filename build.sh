@@ -1,5 +1,4 @@
 ﻿#!/usr/bin/env bash
-# Salir si hay un error
 set -o errexit
 
 # Instalar dependencias
@@ -8,5 +7,10 @@ pip install -r requirements.txt
 # Recolectar archivos estáticos
 python manage.py collectstatic --no-input
 
-# Aplicar migraciones a la base de datos
+# Aplicar migraciones
 python manage.py migrate
+
+# Crear superusuario automáticamente si no existe
+if [[ -n "${DJANGO_SUPERUSER_USERNAME}" && -n "${DJANGO_SUPERUSER_PASSWORD}" ]]; then
+    python manage.py createsuperuser --noinput || true
+fi
