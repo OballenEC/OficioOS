@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-3">
+    <div class="col-md-11">
+        
+        <!-- Header del Proyecto -->
+        <div class="card border-0 shadow-sm mb-4 bg-dark text-white">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="text-white-50 text-uppercase mb-1">Proyecto en Curso</h6>
+                    <h3 class="fw-bold mb-0">{{ project.job.title }}</h3>
+                    <p class="mb-0 mt-2 small"><i class="bi bi-geo-alt-fill"></i> {{ project.job.location }} | Total: ${{ project.total }}</p>
+                </div>
+                <div class="text-end">
+                    {% if project.status == 'PAID' %}
+                        <span class="badge bg-success fs-6 px-3 py-2 rounded-pill">Completado</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark fs-6 px-3 py-2 rounded-pill">En Progreso</span>
+                    {% endif %}
+                    <br>
+                    <a href="/workspace/dashboard/" class="btn btn-outline-light btn-sm mt-2">Volver al Panel</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Columna Izquierda: Timeline de Hitos y Evidencias -->
+            <div class="col-lg-7 mb-4">
+                <h5 class="fw-bold mb-4"><i class="bi bi-diagram-3 text-primary"></i> Línea de Tiempo y Entregables</h5>
+                
+                <div class="timeline">
+                    {% for milestone in project.milestones.all %}
+                    <div class="card border-0 shadow-sm mb-4 ms-4">
+                        <div class="card-body p-4 position-relative">
+                            <!-- Indicador del timeline -->
+                            <div class="timeline-dot {% if milestone.status == 'PAID' %}bg-success{% elif milestone.is_completed %}bg-primary{% else %}bg-secondary{% endif %}"></div>
+                            
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold mb-0">{{ milestone.title }}</h5>
+                                <h5 class="text-success fw-bold mb-0">${{ milestone.amount }}</h5>
+                            </div>
+                            <p class="text-muted small mb-3">{{ milestone.description }}</p>
+                            
+                            {% if milestone.evidence_notes or milestone.evidence_image_url %}
+                            <div class="bg-light p-3 rounded mb-3 border">
+                                <h6 class="small fw-bold text-uppercase text-muted mb-2">Evidencia de Avance</h6>
+                                <p class="small mb-2">{{ milestone.evidence_notes }}</p>
+                                {% if milestone.evidence_image_url %}
+                                    <img src="{{ milestone.evidence_image_url }}" alt="Evidencia" class="img-fluid rounded" style="max-height: 150px;">
+                                {% endif %}
+                            </div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div>
+                                    {% if milestone.status == 'PAID' %}
+                                        <span class="badge bg-success"><i class="bi bi-check-circle"></i> Pagado</span>
+                                    {% elif milestone.is_completed %}
+                                        <span class="badge bg-primary"><i class="bi bi-hourglass-split"></i> Entregado (Esperando Pago)</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark border">Pendiente</span>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    {% if not milestone.is_completed %}
+                                        <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-primary">Subir Evidencia</a>
+                                    {% elif milestone.status != 'PAID' %}
+                                        <a href="/workspace/pay/milestone/{{ milestone.id }}/" class="btn btn-sm btn-success fw-bold">Cobrar CoDi</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Sección de Recomendación (Solo si el proyecto está Pagado) -->
+                {% if project.status == 'PAID' %}
+                <div class="card border-0 shadow-sm mb-4 bg-primary bg-opacity-10 ms-4">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-star-fill"></i> Dejar Recomendación al Profesional</h5>
+                        <form method="POST">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Calificación (1-5)</label>
+                                <input type="number" name="recommendation_rating" class="form-control bg-white" min="1" max="5" value="5" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold">Comentario</label>
+                                <textarea name="recommendation_comment" class="form-control bg-white" rows="2" placeholder="Excelente trabajo..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary fw-bold rounded-pill w-100">Publicar Reseña</button>
+                        </form>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Columna Derecha: Chat / Mensajería -->
+            <div class="col-lg-5 mb-4">
+                <div class="card border-0 shadow-sm h-100 d-flex flex-column" style="max-height: 600px;">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-chat-dots text-primary"></i> Mensajes del Proyecto</h5>
+                    </div>
+                    <div class="card-body overflow-auto bg-light flex-grow-1" id="chatBox">
+                        {% for msg in project.messages.all %}
+                        <div class="mb-3 {% if msg.sender == request.user %}text-end{% endif %}">
+                            <div class="d-inline-block p-3 rounded shadow-sm {% if msg.sender == request.user %}bg-primary text-white{% else %}bg-white text-dark{% endif %}" style="max-width: 80%;">
+                                <p class="mb-0 small">{{ msg.content }}</p>
+                            </div>
+                            <div class="small text-muted mt-1" style="font-size: 0.7rem;">
+                                {{ msg.sender.username }} - {{ msg.created_at|date:"H:i" }}
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-muted mt-5">
+                            <i class="bi bi-chat-square-text fs-1 opacity-50"></i>
+                            <p class="mt-2">Aún no hay mensajes. Inicia la conversación.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="card-footer bg-white border-top py-3">
+                        <form method="POST" class="d-flex">
+                            {% csrf_token %}
+                            <input type="text" name="message_content" class="form-control me-2" placeholder="Escribe un mensaje..." required>
+                            <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i></button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Estilos para el Timeline */
+    .timeline { position: relative; }
+    .timeline::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 15px;
+        width: 3px;
+        background-color: #e9ecef;
+    }
+    .timeline-dot {
+        position: absolute;
+        left: -32px;
+        top: 24px;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 0 0 3px #e9ecef;
+    }
+</style>
+
+<script>
+    // Auto-scroll al final del chat al cargar
+    const chatBox = document.getElementById('chatBox');
+    chatBox.scrollTop = chatBox.scrollHeight;
+</script>
+{% endblock %}

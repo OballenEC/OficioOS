@@ -18,7 +18,7 @@
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <span class="badge bg-primary bg-opacity-10 text-primary border border-primary mb-2">{{ job.category.name|default:"General" }}</span>
-                        <h4 class="fw-bold text-dark mb-1">{{ job.title }}</h4>
+                        <div class="d-flex align-items-center"><h4 class="fw-bold text-dark mb-1 me-3">{{ job.title }}</h4>{% if job.project %}<a href="/workspace/project/{{ job.project.id }}/" class="btn btn-sm btn-primary">Ir al Timeline</a>{% endif %}</div>
                         <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-danger"></i> {{ job.location }} | Presupuesto base: ${{ job.budget }}</p>
                     </div>
                     {% if job.status == 'OPEN' %}
@@ -53,11 +53,11 @@
                             
                             <!-- Cover Letter y Detalles -->
                             <div class="col-md-6 py-3 py-md-0 px-md-4 border-end">
-                                <p class="small text-muted fst-italic mb-2">"{{ proposal.cover_letter|default:'Sin carta de presentación.' }}"</p>
+                                <p class="small text-muted fst-italic mb-2">"{{ proposal.cover_letter|default:'Sin carta de presentaciÃ³n.' }}"</p>
                                 <p class="mb-0 text-dark"><strong>Tiempo estimado:</strong> {{ proposal.estimated_time }}</p>
                             </div>
                             
-                            <!-- Precio y Acción -->
+                            <!-- Precio y AcciÃ³n -->
                             <div class="col-md-3 text-center">
                                 <h3 class="text-success fw-bold mb-3">${{ proposal.price }}</h3>
                                 {% if proposal.status == 'PENDING' %}
@@ -72,7 +72,7 @@
                 {% empty %}
                 <div class="text-center py-4">
                     <i class="bi bi-inbox text-muted fs-1"></i>
-                    <p class="text-muted mt-2">Aún no has recibido propuestas para este trabajo.</p>
+                    <p class="text-muted mt-2">AÃºn no has recibido propuestas para este trabajo.</p>
                 </div>
                 {% endfor %}
             </div>
@@ -80,7 +80,7 @@
         {% empty %}
         <div class="text-center py-5 bg-white rounded shadow-sm">
             <i class="bi bi-clipboard-x text-muted display-4"></i>
-            <h4 class="text-muted mt-3">No has publicado ningún trabajo todavía.</h4>
+            <h4 class="text-muted mt-3">No has publicado ningÃºn trabajo todavÃ­a.</h4>
             <p class="text-muted">Ve al Radar o crea un proyecto para empezar a recibir propuestas.</p>
         </div>
         {% endfor %}

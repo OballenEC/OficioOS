@@ -45,7 +45,7 @@
         <div class="card border-0 shadow-sm mb-4">
             <div class="card-header bg-white border-bottom-0 pt-4 pb-0 px-4 d-flex justify-content-between align-items-center">
                 <div>
-                    <h5 class="fw-bold mb-1 text-dark">{{ project.job.title }}</h5>
+                    <div class="d-flex justify-content-between align-items-start"><h5 class="fw-bold mb-1 text-dark">{{ project.job.title }}</h5><a href="/workspace/project/{{ project.id }}/" class="btn btn-sm btn-outline-primary"><i class="bi bi-eye"></i> Ver Timeline</a></div>
                     <p class="text-muted small mb-0">
                         <i class="bi bi-person-fill"></i> {{ project.job.client.username }} 
                         <span class="mx-2">|</span> 
@@ -84,9 +84,9 @@
                                 <span class="badge bg-secondary border border-secondary px-3 py-2">Pendiente de Pago</span>
                             {% endif %}
                             
-                            <!-- Botones de AcciÃƒÂ³n -->
+                            <!-- Botones de AcciÃƒÆ’Ã‚Â³n -->
                             {% if not milestone.is_completed %}
-                                <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-secondary" title="Marcar como terminado fÃƒÂ­sicamente">
+                                <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-secondary" title="Marcar como terminado fÃƒÆ’Ã‚Â­sicamente">
                                     <i class="bi bi-check2-square"></i> Listo
                                 </a>
                             {% endif %}
@@ -142,7 +142,7 @@
           <i class="bi bi-robot text-primary" style="font-size: 2rem;"></i>
         </div>
         <div>
-            <h5 class="modal-title fw-bold mb-0">Asistente de CotizaciÃ³n IA</h5>
+            <h5 class="modal-title fw-bold mb-0">Asistente de CotizaciÃƒÂ³n IA</h5>
             <p class="mb-0 text-white-50 small">Hola, soy tu copiloto. Pega el mensaje del cliente y yo estructuro el presupuesto por ti.</p>
         </div>
         <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
@@ -154,14 +154,14 @@
             
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold text-dark"><i class="bi bi-person"></i> Â¿QuiÃ©n es el cliente?</label>
-                    <input type="text" name="client_name" class="form-control form-control-lg bg-white" placeholder="Ej. Sra. MarÃ­a" required>
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-person"></i> Ã‚Â¿QuiÃƒÂ©n es el cliente?</label>
+                    <input type="text" name="client_name" class="form-control form-control-lg bg-white" placeholder="Ej. Sra. MarÃƒÂ­a" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label fw-bold text-dark"><i class="bi bi-geo-alt"></i> UbicaciÃ³n</label>
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-geo-alt"></i> UbicaciÃƒÂ³n</label>
                     <select name="location" class="form-select form-select-lg bg-white" required>
-                        <option value="CDMX">Ciudad de MÃ©xico</option>
-                        <option value="Edomex">Estado de MÃ©xico</option>
+                        <option value="CDMX">Ciudad de MÃƒÂ©xico</option>
+                        <option value="Edomex">Estado de MÃƒÂ©xico</option>
                         <option value="Guadalajara">Guadalajara</option>
                         <option value="Monterrey">Monterrey</option>
                     </select>
@@ -170,7 +170,7 @@
 
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold text-dark"><i class="bi bi-tag"></i> CategorÃ­a del Oficio</label>
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-tag"></i> CategorÃƒÂ­a del Oficio</label>
                     <select name="category" id="categorySelect" class="form-select bg-white" required>
                         <option value="">Selecciona...</option>
                         {% for cat in categories %}
@@ -181,15 +181,15 @@
                 <div class="col-md-6">
                     <label class="form-label fw-bold text-dark"><i class="bi bi-tools"></i> Especialidad</label>
                     <select name="specialty" id="specialtySelect" class="form-select bg-white" required>
-                        <option value="">Primero elige categorÃ­a</option>
+                        <option value="">Primero elige categorÃƒÂ­a</option>
                     </select>
                 </div>
             </div>
 
             <div class="mb-2">
-                <label class="form-label fw-bold text-dark fs-5"><i class="bi bi-whatsapp text-success"></i> Pega el mensaje del cliente aquÃ­</label>
-                <textarea name="raw_text" class="form-control form-control-lg bg-white" rows="4" placeholder="Ej. Hola, se rompiÃ³ un tubo en el baÃ±o y estÃ¡ tirando mucha agua. Â¿Me puedes ayudar hoy mismo?" required style="resize: none; border: 2px dashed #ced4da;"></textarea>
-                <div class="form-text text-muted small">No te preocupes por la redacciÃ³n, nuestra IA extraerÃ¡ los materiales y la mano de obra.</div>
+                <label class="form-label fw-bold text-dark fs-5"><i class="bi bi-whatsapp text-success"></i> Pega el mensaje del cliente aquÃƒÂ­</label>
+                <textarea name="raw_text" class="form-control form-control-lg bg-white" rows="4" placeholder="Ej. Hola, se rompiÃƒÂ³ un tubo en el baÃƒÂ±o y estÃƒÂ¡ tirando mucha agua. Ã‚Â¿Me puedes ayudar hoy mismo?" required style="resize: none; border: 2px dashed #ced4da;"></textarea>
+                <div class="form-text text-muted small">No te preocupes por la redacciÃƒÂ³n, nuestra IA extraerÃƒÂ¡ los materiales y la mano de obra.</div>
             </div>
             
             <input type="hidden" name="required_skills" value="">
@@ -206,7 +206,7 @@
   </div>
 </div>
 
-<!-- Script para la grÃ¡fica -->
+<!-- Script para la grÃƒÂ¡fica -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const ctx = document.getElementById('incomeChart').getContext('2d');
@@ -231,7 +231,7 @@
     });
 </script>
 <script>
-    // LÃ³gica para los selectores dependientes (ya existente)
+    // LÃƒÂ³gica para los selectores dependientes (ya existente)
     const specialtiesData = {{ specialties_json|safe }};
     const categorySelect = document.getElementById('categorySelect');
     const specialtySelect = document.getElementById('specialtySelect');
@@ -249,7 +249,7 @@
         }
     });
 
-    // Efecto visual "Pensando..." cuando se envÃ­a el formulario
+    // Efecto visual "Pensando..." cuando se envÃƒÂ­a el formulario
     document.getElementById('aiForm').addEventListener('submit', function(e) {
         const btn = document.getElementById('btnGenerate');
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Analizando mensaje...';

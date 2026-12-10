@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Project, Milestone
+from .models import Project, Milestone, ProjectMessage
+from users.models import Recommendation
 from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
 from users.models import ProfessionalProfile
 from users.matching import extract_skills
@@ -56,7 +57,7 @@ def professional_dashboard(request):
             recommended_jobs.append(job)
     recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
 
-    # CatÃƒÂ¡logo para el formulario
+    # CatÃƒÆ’Ã‚Â¡logo para el formulario
     categories = TradeCategory.objects.all()
     specialties_json = {}
     for cat in categories:
@@ -110,3 +111,28 @@ def client_dashboard(request):
     # Obtenemos los trabajos publicados por este cliente (usuario logueado)
     jobs = JobRequest.objects.filter(client=request.user).order_by('-created_at')
     return render(request, 'workspace/client_dashboard.html', {'jobs': jobs})
+@login_required(login_url='/admin/login/')
+def project_detail(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+    
+    if request.method == 'POST':
+        # Si se envía un mensaje de chat
+        if 'message_content' in request.POST:
+            content = request.POST.get('message_content')
+            if content:
+                ProjectMessage.objects.create(project=project, sender=request.user, content=content)
+            return redirect('project_detail', project_id=project.id)
+            
+        # Si se envía una recomendación
+        if 'recommendation_comment' in request.POST:
+            comment = request.POST.get('recommendation_comment')
+            rating = request.POST.get('recommendation_rating', 5)
+            Recommendation.objects.create(
+                professional=project.professional.profile,
+                client_name=request.user.username,
+                comment=comment,
+                rating=rating
+            )
+            return redirect('project_detail', project_id=project.id)
+
+    return render(request, 'workspace/project_detail.html', {'project': project})
