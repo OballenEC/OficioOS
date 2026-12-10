@@ -1,6 +1,7 @@
 ﻿from django.shortcuts import render, get_object_or_404, redirect
 from .models import Project, Milestone
 from marketplace.models import JobRequest
+from users.models import ProfessionalProfile
 from django.contrib.auth.models import User
 import qrcode
 import base64
@@ -8,16 +9,18 @@ from io import BytesIO
 
 def professional_dashboard(request):
     if request.method == 'POST':
-        # Lógica del Agente IA (Mock o Real)
         raw_text = request.POST.get('raw_text')
         client_name = request.POST.get('client_name', 'Cliente Demo')
+        location = request.POST.get('location', 'CDMX')
         
-        # Creamos el JobRequest y el Project simulando lo que hace la IA
+        # Creamos la solicitud con la ubicación
         job = JobRequest.objects.create(
-            title="Servicio Solicitado (vía IA)",
+            title=f"Servicio para {client_name}",
             description=raw_text,
-            budget=500.00
+            budget=500.00,
+            location=location
         )
+        # Creamos el proyecto
         project = Project.objects.create(
             job=job,
             total=500.00,
@@ -25,10 +28,19 @@ def professional_dashboard(request):
             professional=User.objects.first(),
             client=User.objects.first()
         )
+        # Creamos los hitos
+        Milestone.objects.create(project=project, title="Diagnóstico y Materiales", description="Revisión inicial del área.")
+        Milestone.objects.create(project=project, title="Ejecución del trabajo", description="Instalación o reparación.")
+        
         return redirect('dashboard')
 
     projects = Project.objects.all().order_by('-created_at')
-    return render(request, 'workspace/dashboard.html', {'projects': projects})
+    profile = ProfessionalProfile.objects.first()
+    
+    return render(request, 'workspace/dashboard.html', {
+        'projects': projects,
+        'profile': profile
+    })
 
 def client_payment_portal(request, project_id):
     project = get_object_or_404(Project, id=project_id)

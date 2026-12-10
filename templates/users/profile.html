@@ -1,0 +1,80 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-3">
+    <div class="col-md-10">
+        <!-- Header del Perfil -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row align-items-center">
+                <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center mb-3 mb-md-0 me-md-4 shadow" style="width: 120px; height: 120px; font-size: 50px;">
+                    {{ profile.user.username|first|upper }}
+                </div>
+                <div class="text-center text-md-start">
+                    <h2 class="fw-bold mb-1">{{ profile.user.username }}</h2>
+                    <h5 class="text-muted mb-3"><i class="bi bi-geo-alt-fill text-danger"></i> {{ profile.location }} | <i class="bi bi-star-fill text-warning"></i> {{ profile.rating }} / 5</h5>
+                    <p class="text-secondary mb-0">{{ profile.bio }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Columna Izquierda: Portafolio -->
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-briefcase-fill text-primary"></i> Portafolio de Proyectos</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            {% for project in completed_projects %}
+                            <div class="col-md-6 mb-4">
+                                <div class="card h-100 border shadow-sm">
+                                    <div class="bg-light d-flex justify-content-center align-items-center" style="height: 120px; border-radius: 12px 12px 0 0;">
+                                        <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                                    </div>
+                                    <div class="card-body">
+                                        <h6 class="fw-bold text-dark">{{ project.job.title }}</h6>
+                                        <p class="small text-muted mb-2">{{ project.job.description|truncatechars:50 }}</p>
+                                        <span class="badge bg-success">Proyecto Exitoso</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12 text-center text-muted py-4">
+                                Aún no hay proyectos completados en tu historial.
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Certificaciones -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-patch-check-fill text-success"></i> Credenciales</h5>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="alert alert-success bg-success bg-opacity-10 border border-success text-success mb-3">
+                            <i class="bi bi-shield-check"></i> Identidad Verificada
+                        </div>
+                        
+                        {% for cred in credentials %}
+                        <div class="border rounded p-3 mb-3 bg-light">
+                            <h6 class="fw-bold mb-1">{{ cred.title }}</h6>
+                            <p class="small text-muted mb-0">{{ cred.institution }}</p>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted small text-center">No hay certificaciones registradas.</p>
+                        {% endfor %}
+                        
+                        <div class="mt-4">
+                            <a href="/workspace/dashboard/" class="btn btn-outline-dark w-100"><i class="bi bi-arrow-left"></i> Volver al Panel</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
