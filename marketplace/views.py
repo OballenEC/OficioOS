@@ -77,14 +77,14 @@ def job_detail(request, job_id):
     proposals = job.proposals.all()
     
     if request.method == 'POST':
-        # Validación 1: Proyecto abierto
+        # ValidaciÃ³n 1: Proyecto abierto
         if job.status != 'OPEN':
-            messages.error(request, "Este proyecto ya no está disponible.")
+            messages.error(request, "Este proyecto ya no estÃ¡ disponible.")
             return redirect('job_detail', job_id=job.id)
             
         user = request.user if request.user.is_authenticated else User.objects.first()
         
-        # Validación 2: Anti-spam
+        # ValidaciÃ³n 2: Anti-spam
         if Proposal.objects.filter(job=job, professional=user).exists():
             messages.warning(request, "Ya te has postulado a este proyecto anteriormente.")
             return redirect('job_detail', job_id=job.id)
@@ -93,11 +93,15 @@ def job_detail(request, job_id):
         time_est = request.POST.get('estimated_time')
         cover = request.POST.get('cover_letter', '')
         
-        Proposal.objects.create(
+        proposal = Proposal.objects.create(
             job=job, professional=user, price=price,
             estimated_time=time_est, cover_letter=cover, status='PENDING'
         )
-        messages.success(request, "¡Propuesta enviada con éxito!")
+        if 'portfolio' in request.POST:
+            proposal.attached_portfolio.set(request.POST.getlist('portfolio'))
+        if 'credentials' in request.POST:
+            proposal.attached_credentials.set(request.POST.getlist('credentials'))
+        messages.success(request, "Â¡Propuesta enviada con Ã©xito!")
         return redirect('job_detail', job_id=job.id)
 
     return render(request, 'marketplace/job_detail.html', {'job': job, 'proposals': proposals})

@@ -31,6 +31,9 @@ class Proposal(models.Model):
     professional = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     estimated_time = models.CharField(max_length=100)
-    cover_letter = models.TextField(blank=True, help_text="Carta de presentación") # NUEVO CAMPO
+    cover_letter = models.TextField(blank=True)
+    attached_portfolio = models.ManyToManyField('users.PortfolioItem', blank=True)
+    attached_credentials = models.ManyToManyField('users.Credential', blank=True)
     status = models.CharField(max_length=20, default='PENDING')
     created_at = models.DateTimeField(auto_now_add=True)
+    def __str__(self): return f"Propuesta de {self.professional.username if self.professional else 'Anon'} para {self.job.title}"

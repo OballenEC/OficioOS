@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="card-header bg-primary text-white border-0 p-4 d-flex align-items-center" style="border-radius: 20px 20px 0 0;">
+                <i class="bi bi-robot fs-1 me-3"></i>
+                <div>
+                    <h4 class="mb-0 fw-bold">Director de Obra IA</h4>
+                    <p class="mb-0 text-white-50 small">Guía de gestión para: {{ project.job.title }}</p>
+                </div>
+            </div>
+            <div class="card-body p-5">
+                <div class="alert alert-info border-0 shadow-sm mb-4">
+                    <i class="bi bi-lightbulb-fill"></i> <strong>Consejo Pro:</strong> {{ guide.consejo }}
+                </div>
+                <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-list-task text-primary"></i> Pasos de Ejecución</h5>
+                <div class="mb-4">
+                    <div class="p-3 bg-light rounded mb-2 border-start border-4 border-primary"><strong>Fase 1:</strong> {{ guide.fase_1 }}</div>
+                    <div class="p-3 bg-light rounded mb-2 border-start border-4 border-warning"><strong>Fase 2:</strong> {{ guide.fase_2 }}</div>
+                    <div class="p-3 bg-light rounded mb-2 border-start border-4 border-success"><strong>Fase 3:</strong> {{ guide.fase_3 }}</div>
+                </div>
+                <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-exclamation-triangle-fill text-danger"></i> Riesgos a Mitigar</h5>
+                <ul class="mb-0">
+                    {% for risk in guide.riesgos %}
+                        <li class="mb-2">{{ risk }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="card-footer bg-white border-top p-4 text-end" style="border-radius: 0 0 20px 20px;">
+                <a href="/workspace/project/{{ project.id }}/" class="btn btn-primary rounded-pill px-4 fw-bold">Volver al Timeline</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
