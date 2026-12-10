@@ -1,0 +1,27 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 text-center">
+            <h2 class="mb-3">Pago de Servicio</h2>
+            <p class="text-muted">Estás pagando por: <strong>{{ project.job.title }}</strong></p>
+            <h1 class="display-4 text-success mb-4">${{ project.total }} MXN</h1>
+            
+            {% if project.status == 'PAID' %}
+                <div class="alert alert-success mt-3">
+                    <h4>¡Pago Confirmado!</h4>
+                    <p>El webhook ha validado la transacción correctamente.</p>
+                </div>
+            {% else %}
+                {% if qr_image %}
+                    <p>Escanea este código QR con tu app bancaria (CoDi):</p>
+                    <img src="data:image/png;base64,{{ qr_image }}" alt="QR CoDi" class="img-fluid mb-3" style="max-width: 250px;">
+                {% else %}
+                    <div class="alert alert-warning">Generando QR de CoDi...</div>
+                {% endif %}
+                <p class="text-muted small">El estado de este pago se actualizará automáticamente al recibir la confirmación de Pey.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

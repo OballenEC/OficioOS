@@ -1,0 +1,65 @@
+﻿{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Panel del Profesional</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#aiModal">+ Nuevo Proyecto con IA</button>
+</div>
+
+<div class="row">
+    {% for project in projects %}
+    <div class="col-md-6 mb-3">
+        <div class="card p-3">
+            <h5 class="card-title">{{ project.job.title }}</h5>
+            <h6 class="card-subtitle mb-2 text-muted">Cliente: {{ project.job.client.username|default:"Cliente Demo" }}</h6>
+            <p class="card-text">{{ project.job.description|truncatechars:100 }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="badge bg-success fs-6">${{ project.total }}</span>
+                {% if project.status == 'PAID' %}
+                    <span class="badge bg-secondary">Pagado ✅</span>
+                {% else %}
+                    <a href="/workspace/pay/{{ project.id }}/" class="btn btn-sm btn-outline-primary">Cobrar con CoDi</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center mt-5">
+        <h4 class="text-muted">No hay proyectos activos</h4>
+        <p>Haz clic en "+ Nuevo Proyecto con IA" para empezar.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Modal de IA -->
+<div class="modal fade" id="aiModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Estructurar Proyecto con IA</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST">
+          {% csrf_token %}
+          <div class="modal-body">
+            <p class="text-muted small">Pega el mensaje de WhatsApp del cliente. Nuestra IA extraerá el presupuesto automáticamente.</p>
+            <div class="mb-3">
+                <label>Nombre del Cliente</label>
+                <input type="text" name="client_name" class="form-control" placeholder="Ej. Sra. María" required>
+            </div>
+            <div class="mb-3">
+                <label>Mensaje de WhatsApp</label>
+                <textarea name="raw_text" class="form-control" rows="4" placeholder="Ej. Oye Juan, se me quemó el apagador..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Estructurar y Crear</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Script para que funcione el modal de Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}
