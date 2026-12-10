@@ -32,7 +32,7 @@ def job_board(request):
         if dist <= radius_km:
             filtered_jobs.append({'job': job, 'distance': round(dist, 1), 'lat': job_coords[0], 'lng': job_coords[1]})
             
-    # --- Lógica de Recomendaciones Inteligentes ---
+    # --- LÃ³gica de Recomendaciones Inteligentes ---
     suggested_jobs = []
     if not filtered_jobs and request.user.is_authenticated and hasattr(request.user, 'profile'):
         profile = request.user.profile
@@ -59,7 +59,7 @@ def job_board(request):
         # Tomamos las 3 mejores recomendaciones
         suggested_jobs = matched_jobs[:3]
         
-    # Si no hay recomendaciones (ej. no está logueado), mostramos las más recientes
+    # Si no hay recomendaciones (ej. no estÃ¡ logueado), mostramos las mÃ¡s recientes
     if not suggested_jobs:
         suggested_jobs = JobRequest.objects.filter(status='OPEN').order_by('-created_at')[:3]
 
@@ -103,7 +103,7 @@ def accept_proposal(request, proposal_id):
     proposal.status = 'ACCEPTED'
     proposal.save()
     
-    # CORRECCIÓN: Eliminado 'skills_used' que causaba el error
+    # CORRECCIÃ“N: Eliminado 'skills_used' que causaba el error
     project = Project.objects.create(
         job=job,
         professional=proposal.professional,
@@ -115,3 +115,19 @@ def accept_proposal(request, proposal_id):
     
     # Redirigir directamente al Timeline del proyecto
     return redirect('project_detail', project_id=project.id)
+@login_required(login_url='/users/login/')
+def edit_job_request(request, job_id):
+    job = get_object_or_404(JobRequest, id=job_id)
+    # Solo el creador puede editarlo
+    if request.user != job.client:
+        return redirect('client_dashboard')
+        
+    if request.method == 'POST':
+        job.title = request.POST.get('title', job.title)
+        job.description = request.POST.get('description', job.description)
+        job.budget = request.POST.get('budget', job.budget)
+        job.location = request.POST.get('location', job.location)
+        job.save()
+        return redirect('client_dashboard')
+
+    return render(request, 'marketplace/edit_job.html', {'job': job})
