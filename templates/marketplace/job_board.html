@@ -5,38 +5,58 @@
 
 <div class="row justify-content-center mt-3">
     <div class="col-md-12">
+        
+        <!-- PANEL DE BÚSQUEDA REDISEÑADO -->
         <div class="card border-0 shadow-sm mb-4 bg-white">
-            <div class="card-body p-4 d-flex flex-column flex-md-row align-items-center justify-content-between">
-                <div class="d-flex align-items-center mb-3 mb-md-0">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-4">
                     <div class="bg-primary text-white rounded-circle p-3 me-3">
                         <i class="bi bi-radar fs-4"></i>
                     </div>
                     <div>
                         <h5 class="mb-0 fw-bold text-dark">Radar de Oportunidades</h5>
-                        <p class="mb-0 text-muted small">Configura tu zona de bÃºsqueda</p>
+                        <p class="mb-0 text-muted small">Configura tu zona de búsqueda</p>
                     </div>
                 </div>
-                <form method="GET" class="d-flex flex-wrap gap-3 w-100 w-md-auto align-items-center">
-                    <div>
-                        <input type="text" name="skill" class="form-control border-secondary" placeholder="Ej. Electricidad" value="{{ skill_query }}">
+
+                <form method="GET">
+                    <!-- Fila Superior: Habilidad y Ubicación -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Habilidad</label>
+                            <input type="text" name="skill" class="form-control border-secondary" placeholder="Ej. Electricidad" value="{{ skill_query }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-muted">Ubicación Central</label>
+                            <select name="location" id="locationSelect" class="form-select border-secondary">
+                                <option value="CDMX" {% if location_query == 'CDMX' %}selected{% endif %}>CDMX</option>
+                                <option value="Edomex" {% if location_query == 'Edomex' %}selected{% endif %}>Edomex</option>
+                                <option value="Guadalajara" {% if location_query == 'Guadalajara' %}selected{% endif %}>Guadalajara</option>
+                                <option value="Monterrey" {% if location_query == 'Monterrey' %}selected{% endif %}>Monterrey</option>
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <select name="location" class="form-select border-secondary">
-                            <option value="CDMX" {% if location_query == 'CDMX' %}selected{% endif %}>CDMX</option>
-                            <option value="Edomex" {% if location_query == 'Edomex' %}selected{% endif %}>Edomex</option>
-                        </select>
-                    </div>
-                    <div style="width: 150px;">
-                        <label class="form-label small fw-bold text-muted mb-1">Radio: <span id="radiusLabel">{{ radius_km }}</span> km</label>
-                        <input type="range" name="radius" class="form-range" min="5" max="100" step="5" value="{{ radius_km }}" id="radiusSlider" oninput="document.getElementById('radiusLabel').innerText=this.value">
-                    </div>
-                    <div>
-                        <button class="btn btn-primary fw-bold px-4 rounded-pill" type="submit">Escanear</button>`n<button type="button" class="btn btn-outline-secondary rounded-pill ms-2" onclick="locateUser()" title="Usar mi ubicación real"><i class="bi bi-crosshair"></i></button>
+
+                    <!-- Fila Inferior: Slider Centrado y Botones a la Derecha -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-top pt-3">
+                        <div class="flex-grow-1 pe-md-4" style="max-width: 400px;">
+                            <label class="form-label small fw-bold text-muted mb-1">Radio: <span id="radiusLabel">{{ radius_km }}</span> km</label>
+                            <input type="range" name="radius" class="form-range" min="5" max="100" step="5" value="{{ radius_km }}" id="radiusSlider">
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="locateUser()" title="Usar mi ubicación real">
+                                <i class="bi bi-crosshair"></i> Mi Ubicación
+                            </button>
+                            <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">
+                                <i class="bi bi-search"></i> Escanear
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
         </div>
 
+        <!-- MAPA -->
         <div class="card border-0 shadow-sm mb-4" style="height: 400px;">
             <div id="map" style="width: 100%; height: 100%; border-radius: 12px; z-index: 0;"></div>
         </div>
@@ -55,7 +75,7 @@
                             <h5 class="text-success fw-bold mb-0">${{ data.job.budget }}</h5>
                         </div>
                         <p class="text-muted small mb-3">
-                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ data.job.location }} (a {{ data.distance }} km) â€¢ Por {{ data.job.client.username }}
+                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ data.job.location }} (a {{ data.distance }} km) • Por {{ data.job.client.username }}
                         </p>
                         <p class="card-text text-secondary mb-4">{{ data.job.description }}</p>
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
@@ -77,26 +97,30 @@
 </div>
 
 <script>
-    // Variables iniciales desde Django
+    // Coordenadas por defecto de las ciudades
+    var locationCoords = {
+        'CDMX': [19.4326, -99.1332],
+        'Edomex': [19.2850, -99.6500],
+        'Guadalajara': [20.6597, -103.3496],
+        'Monterrey': [25.6866, -100.3161],
+        'Puebla': [19.0414, -98.2063]
+    };
+
     var centerLat = {{ center_lat }};
     var centerLng = {{ center_lng }};
     var radiusKm = {{ radius_km }};
     
-    // Inicializar el Mapa
     var map = L.map('map').setView([centerLat, centerLng], 9);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' }).addTo(map);
 
-    // Dibujar el círculo de cobertura (se guarda en una variable para modificarlo)
     var radiusCircle = L.circle([centerLat, centerLng], { 
         color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.1, weight: 2, radius: radiusKm * 1000 
     }).addTo(map);
 
-    // Marcador del centro
     var centerMarker = L.circleMarker([centerLat, centerLng], { 
         radius: 8, fillColor: '#0d6efd', color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.8 
     }).addTo(map).bindPopup("<b>Zona de Búsqueda Central</b>");
 
-    // Añadir marcadores de trabajos (Pulsantes)
     {% for data in jobs_data %}
         var jobLatLng = [{{ data.lat }}, {{ data.lng }}];
         var pulseIcon = L.divIcon({ className: 'custom-pulse-icon', iconSize: [24, 24], html: '<div class="pulse-dot"></div>' });
@@ -104,40 +128,43 @@
         marker.bindPopup("<div class='text-center'><b>{{ data.job.title }}</b><br><span class='text-success'>${{ data.job.budget }} MXN</span><br><a href='/market/job/{{ data.job.id }}/' class='btn btn-sm btn-primary mt-2'>Ver Trabajo</a></div>");
     {% endfor %}
     
-    // Ajustar zoom inicial
     var bounds = L.latLng(centerLat, centerLng).toBounds(radiusKm * 2000);
     map.fitBounds(bounds);
 
-    // --- LÓGICA NUEVA: Slider Dinámico ---
+    // 1. Slider Dinámico
     const radiusSlider = document.getElementById('radiusSlider');
     radiusSlider.addEventListener('input', function() {
         var newRadius = this.value;
-        // Actualizar texto
         document.getElementById('radiusLabel').innerText = newRadius;
-        // Actualizar el círculo en el mapa (convertir a metros multiplicando por 1000)
         radiusCircle.setRadius(newRadius * 1000);
-        // Hacer zoom automático
         map.fitBounds(radiusCircle.getBounds());
     });
 
-    // --- LÓGICA NUEVA: Geolocalización Real ---
+    // 2. Cambio de Ciudad Dinámico
+    const locationSelect = document.getElementById('locationSelect');
+    locationSelect.addEventListener('change', function() {
+        var selectedCity = this.value;
+        if(locationCoords[selectedCity]) {
+            var newCoords = locationCoords[selectedCity];
+            map.setView(newCoords, 9);
+            radiusCircle.setLatLng(newCoords);
+            centerMarker.setLatLng(newCoords);
+            map.fitBounds(radiusCircle.getBounds());
+        }
+    });
+
+    // 3. Geolocalización Real
     function locateUser() {
         map.locate({setView: true, maxZoom: 12});
     }
 
     map.on('locationfound', function(e) {
-        // Si el navegador obtiene la ubicación real
         var userLocation = e.latlng;
-        
-        // Mover el círculo y el marcador a la nueva ubicación
         radiusCircle.setLatLng(userLocation);
         centerMarker.setLatLng(userLocation);
-        
-        // Ajustar la vista
         map.fitBounds(radiusCircle.getBounds());
-        
-        // Opcional: Podrías mostrar un mensaje o actualizar el <select> si quieres
-        centerMarker.bindPopup("<b>Tu ubicación real detectada</b>").openPopup();
+        centerMarker.bindPopup("<b>Tu ubicación real</b>").openPopup();
+        locationSelect.value = ""; // Limpiar select porque estamos usando ubicación real
     });
 
     map.on('locationerror', function(e) {
