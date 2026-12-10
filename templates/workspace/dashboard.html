@@ -84,9 +84,9 @@
                                 <span class="badge bg-secondary border border-secondary px-3 py-2">Pendiente de Pago</span>
                             {% endif %}
                             
-                            <!-- Botones de AcciÃ³n -->
+                            <!-- Botones de AcciÃƒÂ³n -->
                             {% if not milestone.is_completed %}
-                                <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-secondary" title="Marcar como terminado fÃ­sicamente">
+                                <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-secondary" title="Marcar como terminado fÃƒÂ­sicamente">
                                     <i class="bi bi-check2-square"></i> Listo
                                 </a>
                             {% endif %}
@@ -142,7 +142,7 @@
           <i class="bi bi-robot text-primary" style="font-size: 2rem;"></i>
         </div>
         <div>
-            <h5 class="modal-title fw-bold mb-0">Asistente de Cotización IA</h5>
+            <h5 class="modal-title fw-bold mb-0">Asistente de CotizaciÃ³n IA</h5>
             <p class="mb-0 text-white-50 small">Hola, soy tu copiloto. Pega el mensaje del cliente y yo estructuro el presupuesto por ti.</p>
         </div>
         <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
@@ -154,14 +154,14 @@
             
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold text-dark"><i class="bi bi-person"></i> ¿Quién es el cliente?</label>
-                    <input type="text" name="client_name" class="form-control form-control-lg bg-white" placeholder="Ej. Sra. María" required>
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-person"></i> Â¿QuiÃ©n es el cliente?</label>
+                    <input type="text" name="client_name" class="form-control form-control-lg bg-white" placeholder="Ej. Sra. MarÃ­a" required>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label fw-bold text-dark"><i class="bi bi-geo-alt"></i> Ubicación</label>
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-geo-alt"></i> UbicaciÃ³n</label>
                     <select name="location" class="form-select form-select-lg bg-white" required>
-                        <option value="CDMX">Ciudad de México</option>
-                        <option value="Edomex">Estado de México</option>
+                        <option value="CDMX">Ciudad de MÃ©xico</option>
+                        <option value="Edomex">Estado de MÃ©xico</option>
                         <option value="Guadalajara">Guadalajara</option>
                         <option value="Monterrey">Monterrey</option>
                     </select>
@@ -170,7 +170,7 @@
 
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold text-dark"><i class="bi bi-tag"></i> Categoría del Oficio</label>
+                    <label class="form-label fw-bold text-dark"><i class="bi bi-tag"></i> CategorÃ­a del Oficio</label>
                     <select name="category" id="categorySelect" class="form-select bg-white" required>
                         <option value="">Selecciona...</option>
                         {% for cat in categories %}
@@ -181,15 +181,15 @@
                 <div class="col-md-6">
                     <label class="form-label fw-bold text-dark"><i class="bi bi-tools"></i> Especialidad</label>
                     <select name="specialty" id="specialtySelect" class="form-select bg-white" required>
-                        <option value="">Primero elige categoría</option>
+                        <option value="">Primero elige categorÃ­a</option>
                     </select>
                 </div>
             </div>
 
             <div class="mb-2">
-                <label class="form-label fw-bold text-dark fs-5"><i class="bi bi-whatsapp text-success"></i> Pega el mensaje del cliente aquí</label>
-                <textarea name="raw_text" class="form-control form-control-lg bg-white" rows="4" placeholder="Ej. Hola, se rompió un tubo en el baño y está tirando mucha agua. ¿Me puedes ayudar hoy mismo?" required style="resize: none; border: 2px dashed #ced4da;"></textarea>
-                <div class="form-text text-muted small">No te preocupes por la redacción, nuestra IA extraerá los materiales y la mano de obra.</div>
+                <label class="form-label fw-bold text-dark fs-5"><i class="bi bi-whatsapp text-success"></i> Pega el mensaje del cliente aquÃ­</label>
+                <textarea name="raw_text" class="form-control form-control-lg bg-white" rows="4" placeholder="Ej. Hola, se rompiÃ³ un tubo en el baÃ±o y estÃ¡ tirando mucha agua. Â¿Me puedes ayudar hoy mismo?" required style="resize: none; border: 2px dashed #ced4da;"></textarea>
+                <div class="form-text text-muted small">No te preocupes por la redacciÃ³n, nuestra IA extraerÃ¡ los materiales y la mano de obra.</div>
             </div>
             
             <input type="hidden" name="required_skills" value="">
@@ -206,7 +206,7 @@
   </div>
 </div>
 
-<!-- Script para la gráfica -->
+<!-- Script para la grÃ¡fica -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     const ctx = document.getElementById('incomeChart').getContext('2d');
@@ -231,7 +231,7 @@
     });
 </script>
 <script>
-    // Lógica para los selectores dependientes (ya existente)
+    // LÃ³gica para los selectores dependientes (ya existente)
     const specialtiesData = {{ specialties_json|safe }};
     const categorySelect = document.getElementById('categorySelect');
     const specialtySelect = document.getElementById('specialtySelect');
@@ -249,7 +249,7 @@
         }
     });
 
-    // Efecto visual "Pensando..." cuando se envía el formulario
+    // Efecto visual "Pensando..." cuando se envÃ­a el formulario
     document.getElementById('aiForm').addEventListener('submit', function(e) {
         const btn = document.getElementById('btnGenerate');
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Analizando mensaje...';

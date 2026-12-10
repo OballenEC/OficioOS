@@ -56,7 +56,7 @@ def professional_dashboard(request):
             recommended_jobs.append(job)
     recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
 
-    # Catálogo para el formulario
+    # CatÃ¡logo para el formulario
     categories = TradeCategory.objects.all()
     specialties_json = {}
     for cat in categories:
@@ -78,9 +78,16 @@ def professional_dashboard(request):
 
 def complete_milestone(request, milestone_id):
     milestone = get_object_or_404(Milestone, id=milestone_id)
-    milestone.is_completed = True
-    milestone.save()
-    return redirect('dashboard')
+    
+    if request.method == 'POST':
+        milestone.evidence_notes = request.POST.get('evidence_notes', '')
+        # Simulamos la subida de imagen con una URL para el demo
+        milestone.evidence_image_url = "https://images.unsplash.com/photo-1581092921461-eab62e97a780?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+        milestone.is_completed = True
+        milestone.save()
+        return redirect('dashboard')
+        
+    return render(request, 'workspace/add_evidence.html', {'milestone': milestone})
 
 def client_payment_portal(request, milestone_id):
     milestone = get_object_or_404(Milestone, id=milestone_id)
