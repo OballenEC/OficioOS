@@ -59,7 +59,7 @@
                     <a href="/users/talent/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-people text-info me-2"></i> Buscar Talento</a>
                     <a href="/users/profile/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-person-badge text-warning me-2"></i> Mi Perfil PÍºblico</a>
                     <hr>
-                    <a href="/users/logout/" class="btn btn-outline-danger text-start"><i class="bi bi-box-arrow-right me-2"></i> Cerrar SesiÍ³n</a>
+                    <a href="/users/logout/" class="btn btn-outline-danger text-start"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesi&oacute;n</a>
                 {% else %}
                     <a href="/users/login/" class="btn btn-primary w-100 fw-bold">Iniciar SesiÍ³n</a>
                 {% endif %}
@@ -88,7 +88,7 @@
                             <li><a class="dropdown-item" href="/users/profile/">Mi Perfil</a></li>
                             {% if user.is_staff %}<li><a class="dropdown-item text-primary" href="/admin/">Panel Admin</a></li>{% endif %}
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/">Cerrar SesiÍ³n</a></li>
+                            <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/">Cerrar Sesi&oacute;n</a></li>
                         </ul>
                     </div>
                 {% endif %}
