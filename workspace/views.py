@@ -1,8 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Project, Milestone, ProjectMessage
-from users.models import Recommendation
 from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
-from users.models import ProfessionalProfile
+from users.models import ProfessionalProfile, Recommendation
 from users.matching import extract_skills
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
@@ -46,7 +45,6 @@ def professional_dashboard(request):
     projects = Project.objects.filter(professional=request.user).order_by('-created_at')
     profile, _ = ProfessionalProfile.objects.get_or_create(user=request.user)
     
-    # Matching
     my_skills = extract_skills(profile.skills)
     recommended_jobs = []
     for job in JobRequest.objects.filter(status='OPEN'):
@@ -57,13 +55,11 @@ def professional_dashboard(request):
             recommended_jobs.append(job)
     recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
 
-    # CatÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡logo para el formulario
     categories = TradeCategory.objects.all()
     specialties_json = {}
     for cat in categories:
         specialties_json[cat.id] = [{'id': s.id, 'name': s.name} for s in cat.specialties.all()]
 
-    # Finanzas
     total_earned = Milestone.objects.filter(project__professional=request.user, status='PAID').aggregate(Sum('amount'))['amount__sum'] or 0
     total_pending = Milestone.objects.filter(project__professional=request.user, status='PENDING').aggregate(Sum('amount'))['amount__sum'] or 0
 
@@ -77,13 +73,42 @@ def professional_dashboard(request):
         'total_pending': total_pending
     })
 
+@login_required(login_url='/users/login/')
+def client_dashboard(request):
+    jobs = JobRequest.objects.filter(client=request.user).order_by('-created_at')
+    return render(request, 'workspace/client_dashboard.html', {'jobs': jobs})
+
+@login_required(login_url='/users/login/')
+def project_detail(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+    
+    if request.method == 'POST':
+        if 'message_content' in request.POST:
+            content = request.POST.get('message_content')
+            if content:
+                ProjectMessage.objects.create(project=project, sender=request.user, content=content)
+            return redirect('project_detail', project_id=project.id)
+            
+        if 'recommendation_comment' in request.POST:
+            comment = request.POST.get('recommendation_comment')
+            rating = request.POST.get('recommendation_rating', 5)
+            Recommendation.objects.create(
+                professional=project.professional.profile,
+                client_name=request.user.username,
+                comment=comment,
+                rating=rating
+            )
+            return redirect('project_detail', project_id=project.id)
+
+    return render(request, 'workspace/project_detail.html', {'project': project})
+
 def complete_milestone(request, milestone_id):
     milestone = get_object_or_404(Milestone, id=milestone_id)
     
     if request.method == 'POST':
         milestone.evidence_notes = request.POST.get('evidence_notes', '')
-        # Simulamos la subida de imagen con una URL para el demo
-        milestone.evidence_image_url = "https://images.unsplash.com/photo-1581092921461-eab62e97a780?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" 
+        if 'evidence_image' in request.FILES:
+            milestone.evidence_image = request.FILES['evidence_image']
         milestone.is_completed = True
         milestone.save()
         return redirect('dashboard')
@@ -106,33 +131,3 @@ def client_payment_portal(request, milestone_id):
         except Exception as e:
             print(f"Error: {e}")
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
-@login_required(login_url='/users/login/')
-def client_dashboard(request):
-    # Obtenemos los trabajos publicados por este cliente (usuario logueado)
-    jobs = JobRequest.objects.filter(client=request.user).order_by('-created_at')
-    return render(request, 'workspace/client_dashboard.html', {'jobs': jobs})
-@login_required(login_url='/users/login/')
-def project_detail(request, project_id):
-    project = get_object_or_404(Project, id=project_id)
-    
-    if request.method == 'POST':
-        # Si se envÃ­a un mensaje de chat
-        if 'message_content' in request.POST:
-            content = request.POST.get('message_content')
-            if content:
-                ProjectMessage.objects.create(project=project, sender=request.user, content=content)
-            return redirect('project_detail', project_id=project.id)
-            
-        # Si se envÃ­a una recomendaciÃ³n
-        if 'recommendation_comment' in request.POST:
-            comment = request.POST.get('recommendation_comment')
-            rating = request.POST.get('recommendation_rating', 5)
-            Recommendation.objects.create(
-                professional=project.professional.profile,
-                client_name=request.user.username,
-                comment=comment,
-                rating=rating
-            )
-            return redirect('project_detail', project_id=project.id)
-
-    return render(request, 'workspace/project_detail.html', {'project': project})

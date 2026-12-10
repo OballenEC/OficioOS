@@ -5,8 +5,6 @@
 
 <div class="row justify-content-center mt-3">
     <div class="col-md-12">
-        
-        <!-- PANEL DE BÚSQUEDA REDISEÑADO -->
         <div class="card border-0 shadow-sm mb-4 bg-white">
             <div class="card-body p-4">
                 <div class="d-flex align-items-center mb-4">
@@ -20,7 +18,6 @@
                 </div>
 
                 <form method="GET">
-                    <!-- Fila Superior: Habilidad y Ubicación -->
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-muted">Habilidad</label>
@@ -37,7 +34,6 @@
                         </div>
                     </div>
 
-                    <!-- Fila Inferior: Slider Centrado y Botones a la Derecha -->
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 border-top pt-3">
                         <div class="flex-grow-1 pe-md-4" style="max-width: 400px;">
                             <label class="form-label small fw-bold text-muted mb-1">Radio: <span id="radiusLabel">{{ radius_km }}</span> km</label>
@@ -56,7 +52,6 @@
             </div>
         </div>
 
-        <!-- MAPA -->
         <div class="card border-0 shadow-sm mb-4" style="height: 400px;">
             <div id="map" style="width: 100%; height: 100%; border-radius: 12px; z-index: 0;"></div>
         </div>
@@ -79,9 +74,7 @@
                         </p>
                         <p class="card-text text-secondary mb-4">{{ data.job.description }}</p>
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
-                            <div>
-                                <span class="badge bg-light text-dark border"><i class="bi bi-tools"></i> {{ data.job.specialty.name|default:"General" }}</span>
-                            </div>
+                            <div><span class="badge bg-light text-dark border"><i class="bi bi-tools"></i> {{ data.job.specialty.name|default:"General" }}</span></div>
                             <a href="/market/job/{{ data.job.id }}/" class="btn btn-outline-primary fw-bold rounded-pill px-4">Postularse</a>
                         </div>
                     </div>
@@ -89,23 +82,37 @@
             </div>
             {% empty %}
             <div class="col-12 text-center py-4">
-                <h5 class="text-muted">No hay trabajos en este radio.</h5>
+                <i class="bi bi-geo-alt text-muted display-4"></i>
+                <h5 class="text-muted mt-2">No hay trabajos en este radio exacto.</h5>
+                <p class="text-muted">Te sugerimos estas ofertas recientes en otras zonas:</p>
             </div>
+            {% for data in suggested_jobs %}
+            <div class="col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary mb-2">{{ data.category.name|default:"General" }}</span>
+                                <h5 class="card-title fw-bold text-dark mb-1">{{ data.title }}</h5>
+                            </div>
+                            <h5 class="text-success fw-bold mb-0">${{ data.budget }}</h5>
+                        </div>
+                        <p class="text-muted small mb-3">
+                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ data.location }} • Por {{ data.client.username }}
+                        </p>
+                        <p class="card-text text-secondary mb-4">{{ data.description }}</p>
+                        <a href="/market/job/{{ data.id }}/" class="btn btn-outline-primary fw-bold rounded-pill px-4">Postularse</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
             {% endfor %}
         </div>
     </div>
 </div>
 
 <script>
-    // Coordenadas por defecto de las ciudades
-    var locationCoords = {
-        'CDMX': [19.4326, -99.1332],
-        'Edomex': [19.2850, -99.6500],
-        'Guadalajara': [20.6597, -103.3496],
-        'Monterrey': [25.6866, -100.3161],
-        'Puebla': [19.0414, -98.2063]
-    };
-
+    var locationCoords = { 'CDMX': [19.4326, -99.1332], 'Edomex': [19.2850, -99.6500], 'Guadalajara': [20.6597, -103.3496], 'Monterrey': [25.6866, -100.3161] };
     var centerLat = {{ center_lat }};
     var centerLng = {{ center_lng }};
     var radiusKm = {{ radius_km }};
@@ -113,13 +120,8 @@
     var map = L.map('map').setView([centerLat, centerLng], 9);
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' }).addTo(map);
 
-    var radiusCircle = L.circle([centerLat, centerLng], { 
-        color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.1, weight: 2, radius: radiusKm * 1000 
-    }).addTo(map);
-
-    var centerMarker = L.circleMarker([centerLat, centerLng], { 
-        radius: 8, fillColor: '#0d6efd', color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.8 
-    }).addTo(map).bindPopup("<b>Zona de Búsqueda Central</b>");
+    var radiusCircle = L.circle([centerLat, centerLng], { color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.1, weight: 2, radius: radiusKm * 1000 }).addTo(map);
+    var centerMarker = L.circleMarker([centerLat, centerLng], { radius: 8, fillColor: '#0d6efd', color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.8 }).addTo(map).bindPopup("<b>Zona de Búsqueda Central</b>");
 
     {% for data in jobs_data %}
         var jobLatLng = [{{ data.lat }}, {{ data.lng }}];
@@ -131,7 +133,6 @@
     var bounds = L.latLng(centerLat, centerLng).toBounds(radiusKm * 2000);
     map.fitBounds(bounds);
 
-    // 1. Slider Dinámico
     const radiusSlider = document.getElementById('radiusSlider');
     radiusSlider.addEventListener('input', function() {
         var newRadius = this.value;
@@ -140,7 +141,6 @@
         map.fitBounds(radiusCircle.getBounds());
     });
 
-    // 2. Cambio de Ciudad Dinámico
     const locationSelect = document.getElementById('locationSelect');
     locationSelect.addEventListener('change', function() {
         var selectedCity = this.value;
@@ -153,25 +153,16 @@
         }
     });
 
-    // 3. Geolocalización Real
-    function locateUser() {
-        map.locate({setView: true, maxZoom: 12});
-    }
-
+    function locateUser() { map.locate({setView: true, maxZoom: 12}); }
     map.on('locationfound', function(e) {
         var userLocation = e.latlng;
         radiusCircle.setLatLng(userLocation);
         centerMarker.setLatLng(userLocation);
         map.fitBounds(radiusCircle.getBounds());
         centerMarker.bindPopup("<b>Tu ubicación real</b>").openPopup();
-        locationSelect.value = ""; // Limpiar select porque estamos usando ubicación real
-    });
-
-    map.on('locationerror', function(e) {
-        alert("No pudimos acceder a tu ubicación. Verifica los permisos de tu navegador.");
+        locationSelect.value = "";
     });
 </script>
-
 <style>
     .leaflet-container { font-family: 'Segoe UI', Roboto, sans-serif; }
     .custom-pulse-icon { background: transparent; border: none; }

@@ -2,8 +2,6 @@
 {% block content %}
 <div class="row justify-content-center mt-3">
     <div class="col-md-11">
-        
-        <!-- Header del Proyecto -->
         <div class="card border-0 shadow-sm mb-4 bg-dark text-white" style="border-radius: 20px;">
             <div class="card-body p-4 p-md-5 d-flex flex-column flex-md-row justify-content-between align-items-md-center">
                 <div>
@@ -18,15 +16,12 @@
         </div>
 
         <div class="row">
-            <!-- Columna Izquierda: Timeline de Hitos y Evidencias -->
             <div class="col-lg-7 mb-4">
                 <h5 class="fw-bold mb-4"><i class="bi bi-diagram-3 text-primary"></i> Línea de Tiempo del Proyecto</h5>
-                
                 <div class="timeline">
                     {% for milestone in project.milestones.all %}
                     <div class="card border-0 shadow-sm mb-4 ms-4">
                         <div class="card-body p-4 position-relative">
-                            <!-- Indicador del timeline -->
                             <div class="timeline-dot {% if milestone.status == 'PAID' %}bg-success{% elif milestone.is_completed %}bg-warning{% else %}bg-secondary{% endif %}"></div>
                             
                             <div class="d-flex justify-content-between align-items-start mb-2">
@@ -35,18 +30,18 @@
                             </div>
                             <p class="text-muted small mb-3">{{ milestone.description }}</p>
                             
-                            <!-- Evidencias -->
-                            {% if milestone.evidence_notes or milestone.evidence_image_url %}
+                            {% if milestone.evidence_notes or milestone.evidence_image or milestone.evidence_image_url %}
                             <div class="bg-light p-3 rounded mb-3 border">
                                 <h6 class="small fw-bold text-uppercase text-muted mb-2"><i class="bi bi-paperclip"></i> Evidencia Adjunta</h6>
                                 <p class="small mb-2">{{ milestone.evidence_notes }}</p>
-                                {% if milestone.evidence_image_url %}
+                                {% if milestone.evidence_image %}
+                                    <img src="{{ milestone.evidence_image.url }}" alt="Evidencia" class="img-fluid rounded shadow-sm" style="max-height: 150px;">
+                                {% elif milestone.evidence_image_url %}
                                     <img src="{{ milestone.evidence_image_url }}" alt="Evidencia" class="img-fluid rounded shadow-sm" style="max-height: 150px;">
                                 {% endif %}
                             </div>
                             {% endif %}
 
-                            <!-- Acciones del Hito -->
                             <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
                                 <div>
                                     {% if milestone.status == 'PAID' %}
@@ -71,7 +66,6 @@
                 </div>
             </div>
 
-            <!-- Columna Derecha: Chat / Mensajería -->
             <div class="col-lg-5 mb-4">
                 <div class="card border-0 shadow-sm h-100 d-flex flex-column" style="max-height: 600px; border-radius: 16px;">
                     <div class="card-header bg-white border-bottom py-3" style="border-radius: 16px 16px 0 0;">
@@ -90,7 +84,7 @@
                         {% empty %}
                         <div class="text-center text-muted mt-5">
                             <i class="bi bi-chat-square-text fs-1 opacity-50"></i>
-                            <p class="mt-2">Inicia la conversación con el cliente/profesional.</p>
+                            <p class="mt-2">Inicia la conversación.</p>
                         </div>
                         {% endfor %}
                     </div>
@@ -108,31 +102,11 @@
         </div>
     </div>
 </div>
-
 <style>
-    /* Estilos para el Timeline */
     .timeline { position: relative; }
-    .timeline::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 15px;
-        width: 3px;
-        background-color: #e9ecef;
-    }
-    .timeline-dot {
-        position: absolute;
-        left: -32px;
-        top: 24px;
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        border: 3px solid white;
-        box-shadow: 0 0 0 3px #e9ecef;
-    }
+    .timeline::before { content: ''; position: absolute; top: 0; bottom: 0; left: 15px; width: 3px; background-color: #e9ecef; }
+    .timeline-dot { position: absolute; left: -32px; top: 24px; width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 3px #e9ecef; }
 </style>
-
 <script>
     const chatBox = document.getElementById('chatBox');
     chatBox.scrollTop = chatBox.scrollHeight;
