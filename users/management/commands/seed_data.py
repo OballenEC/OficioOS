@@ -1,74 +1,45 @@
-﻿import random
 from django.core.management.base import BaseCommand
 from django.contrib.auth.models import User
-from users.models import ProfessionalProfile, ClientProfile, Recommendation, Credential
-from marketplace.models import JobRequest
-from workspace.models import Project, Milestone
-from faker import Faker
-
-fake = Faker('es_MX')
+from users.models import ProfessionalProfile, ClientProfile
+from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
+from workspace.models import Project
 
 class Command(BaseCommand):
-    help = 'Poblar la base de datos con datos de prueba para el Hackatón'
-
     def handle(self, *args, **kwargs):
-        self.stdout.write("Iniciando generación de datos...")
+        self.stdout.write("Limpiando datos...")
+        Project.objects.all().delete()
+        JobRequest.objects.all().delete()
         
-        skills_pool = ["Electricidad", "Plomería", "Carpintería", "Herrería", "Pintura", "Redes", "Aire Acondicionado", "Albañilería"]
-        locations_pool = ["CDMX", "Edomex", "Guadalajara", "Monterrey", "Puebla"]
+        clientes = []
+        for i in range(1, 4):
+            user, _ = User.objects.get_or_create(username=f"cliente_{i}")
+            ClientProfile.objects.get_or_create(user=user, defaults={'location': 'CDMX'})
+            clientes.append(user)
 
-        # 1. Crear 10 Clientes
-        for i in range(10):
-            user = User.objects.create_user(username=f"cliente_{i}", password="password123")
-            ClientProfile.objects.create(
-                user=user,
-                company_name=fake.company(),
-                bio=fake.catch_phrase(),
-                location=random.choice(locations_pool),
-                rating=round(random.uniform(4.0, 5.0), 1)
-            )
+        skills_data = [
+            ("Electricista_Pro", "Electricidad", "Cableado, Tableros, Cortocircuitos"),
+            ("Plomero_Express", "Plomería", "Fugas, Tuberías, Destapes"),
+            ("Carpintero_Maestro", "Carpintería", "Muebles, Puertas, Closets")
+        ]
+        
+        for username, cat_name, skills in skills_data:
+            user, _ = User.objects.get_or_create(username=username)
+            profile, _ = ProfessionalProfile.objects.get_or_create(user=user, defaults={'skills': skills, 'location': 'CDMX'})
+            spec = TradeSpecialty.objects.filter(category__name__icontains=cat_name).first()
+            if spec:
+                profile.specialties.set([spec])
 
-        # 2. Crear 20 Profesionales
-        for i in range(20):
-            user = User.objects.create_user(username=f"pro_{i}", password="password123")
-            skills = ", ".join(random.sample(skills_pool, k=2))
-            profile = ProfessionalProfile.objects.create(
-                user=user,
-                bio=fake.sentence(nb_words=15),
-                location=random.choice(locations_pool),
-                rating=round(random.uniform(3.5, 5.0), 1),
-                experience_years=random.randint(1, 15),
-                skills=skills
-            )
-            # Añadir certificaciones
-            Credential.objects.create(
-                professional=profile,
-                title=f"Certificación en {skills.split(',')[0]}",
-                institution="STPS México",
-                status="VERIFIED"
-            )
-            # Añadir recomendaciones
-            Recommendation.objects.create(
-                professional=profile,
-                client_name=fake.name(),
-                comment=fake.sentence(nb_words=10),
-                rating=5
-            )
+        ofertas = [
+            ("Electricidad e instalaciones eléctricas", "Reparación de cortocircuito", "Se me botó el switch de la casa y huelo a quemado. Necesito revisión del tablero.", "Tableros, Electricidad"),
+            ("Plomería e instalaciones hidráulicas", "Fuga de agua en lavabo", "Hay una fuga constante debajo del lavabo de la cocina.", "Fugas, Tuberías"),
+            ("Carpintería y ebanistería", "Ajuste de puerta de clóset", "La puerta de mi clóset no cierra bien. Necesito que la reparen.", "Puertas, Closets")
+        ]
 
-        self.stdout.write(self.style.SUCCESS("✅ 10 Clientes y 20 Profesionales creados."))
-
-        # 3. Crear 15 Solicitudes de Trabajo (Marketplace)
-        clients = User.objects.filter(username__startswith="cliente_")
-        for i in range(15):
+        for cat_name, title, desc, skills in ofertas:
+            category = TradeCategory.objects.get(name=cat_name)
             JobRequest.objects.create(
-                client=random.choice(clients),
-                title=f"Reparación de {random.choice(skills_pool)} urgente",
-                description=fake.text(max_nb_chars=200),
-                budget=random.randint(500, 5000),
-                location=random.choice(locations_pool),
-                required_skills=", ".join(random.sample(skills_pool, k=1)),
-                status='OPEN'
+                client=clientes[0], title=title, description=desc, budget=1500.00,
+                location="CDMX", category=category, specialty=category.specialties.first(),
+                required_skills=skills, status='OPEN'
             )
-            
-        self.stdout.write(self.style.SUCCESS("✅ 15 Trabajos publicados en el Marketplace."))
-        self.stdout.write(self.style.SUCCESS("🚀 ¡Base de datos poblada exitosamente!"))
+        self.stdout.write(self.style.SUCCESS("✅ Datos coherentes inyectados."))

@@ -1,12 +1,10 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block content %}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <div class="row justify-content-center mt-3">
     <div class="col-md-12">
-        
-        <!-- Panel de Control de Búsqueda -->
         <div class="card border-0 shadow-sm mb-4 bg-white">
             <div class="card-body p-4 d-flex flex-column flex-md-row align-items-center justify-content-between">
                 <div class="d-flex align-items-center mb-3 mb-md-0">
@@ -20,57 +18,58 @@
                 </div>
                 <form method="GET" class="d-flex flex-wrap gap-3 w-100 w-md-auto align-items-center">
                     <div>
-                        <label class="form-label small fw-bold text-muted mb-1">Habilidad</label>
                         <input type="text" name="skill" class="form-control border-secondary" placeholder="Ej. Electricidad" value="{{ skill_query }}">
                     </div>
                     <div>
-                        <label class="form-label small fw-bold text-muted mb-1">Ubicación Central</label>
                         <select name="location" class="form-select border-secondary">
                             <option value="CDMX" {% if location_query == 'CDMX' %}selected{% endif %}>CDMX</option>
                             <option value="Edomex" {% if location_query == 'Edomex' %}selected{% endif %}>Edomex</option>
-                            <option value="Guadalajara" {% if location_query == 'Guadalajara' %}selected{% endif %}>Guadalajara</option>
-                            <option value="Monterrey" {% if location_query == 'Monterrey' %}selected{% endif %}>Monterrey</option>
                         </select>
                     </div>
                     <div style="width: 150px;">
                         <label class="form-label small fw-bold text-muted mb-1">Radio: <span id="radiusLabel">{{ radius_km }}</span> km</label>
                         <input type="range" name="radius" class="form-range" min="5" max="100" step="5" value="{{ radius_km }}" id="radiusSlider" oninput="document.getElementById('radiusLabel').innerText=this.value">
                     </div>
-                    <div class="mt-4 pt-2">
-                        <button class="btn btn-primary fw-bold px-4 rounded-pill" type="submit">Escanear Radar</button>
+                    <div>
+                        <button class="btn btn-primary fw-bold px-4 rounded-pill" type="submit">Escanear</button>
                     </div>
                 </form>
             </div>
         </div>
 
-        <!-- MAPA PREMIUM -->
-        <div class="card border-0 shadow-sm mb-4" style="height: 450px; position: relative;">
+        <div class="card border-0 shadow-sm mb-4" style="height: 400px;">
             <div id="map" style="width: 100%; height: 100%; border-radius: 12px; z-index: 0;"></div>
         </div>
 
         <h3 class="fw-bold text-dark mb-4">Ofertas Cercanas</h3>
         <div class="row">
             {% for data in jobs_data %}
-            <div class="col-md-6 mb-3">
+            <div class="col-md-6 mb-4">
                 <div class="card border-0 shadow-sm h-100">
                     <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <h5 class="card-title fw-bold text-primary mb-1">{{ data.job.title }}</h5>
-                            <span class="badge bg-light text-dark border">${{ data.job.budget }}</span>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary mb-2">{{ data.job.category.name|default:"General" }}</span>
+                                <h5 class="card-title fw-bold text-dark mb-1">{{ data.job.title }}</h5>
+                            </div>
+                            <h5 class="text-success fw-bold mb-0">${{ data.job.budget }}</h5>
                         </div>
                         <p class="text-muted small mb-3">
                             <i class="bi bi-geo-alt-fill text-danger"></i> {{ data.job.location }} (a {{ data.distance }} km) • Por {{ data.job.client.username }}
                         </p>
                         <p class="card-text text-secondary mb-4">{{ data.job.description }}</p>
-                        <a href="/market/job/{{ data.job.id }}/" class="btn btn-outline-primary w-100 fw-bold rounded-pill">Postularse</a>
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
+                            <div>
+                                <span class="badge bg-light text-dark border"><i class="bi bi-tools"></i> {{ data.job.specialty.name|default:"General" }}</span>
+                            </div>
+                            <a href="/market/job/{{ data.job.id }}/" class="btn btn-outline-primary fw-bold rounded-pill px-4">Postularse</a>
+                        </div>
                     </div>
                 </div>
             </div>
             {% empty %}
             <div class="col-12 text-center py-4">
-                <i class="bi bi-geo text-muted" style="font-size: 3rem;"></i>
-                <h5 class="text-muted mt-2">No hay trabajos en este radio.</h5>
-                <p class="text-muted">Intenta aumentar el radio del radar.</p>
+                <h5 class="text-muted">No hay trabajos en este radio.</h5>
             </div>
             {% endfor %}
         </div>
@@ -78,76 +77,31 @@
 </div>
 
 <script>
-    // Configuración del Mapa
     var centerLat = {{ center_lat }};
     var centerLng = {{ center_lng }};
     var radiusKm = {{ radius_km }};
     
     var map = L.map('map').setView([centerLat, centerLng], 9);
-    
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri'
-    }).addTo(map);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' }).addTo(map);
 
-    // Círculo de cobertura (Estilo Uber)
-    L.circle([centerLat, centerLng], {
-        color: '#0d6efd',
-        fillColor: '#0d6efd',
-        fillOpacity: 0.1,
-        weight: 2,
-        radius: radiusKm * 1000 // Convertir a metros
-    }).addTo(map);
+    L.circle([centerLat, centerLng], { color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.1, weight: 2, radius: radiusKm * 1000 }).addTo(map);
+    L.circleMarker([centerLat, centerLng], { radius: 8, fillColor: '#0d6efd', color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.8 }).addTo(map).bindPopup("<b>Tu Zona de Búsqueda</b>");
 
-    // Marcador del Centro (Tu ubicación)
-    L.circleMarker([centerLat, centerLng], {
-        radius: 8,
-        fillColor: '#0d6efd',
-        color: '#fff',
-        weight: 2,
-        opacity: 1,
-        fillOpacity: 0.8
-    }).addTo(map).bindPopup("<b>Tu Zona de Búsqueda</b>");
-
-    // Añadir marcadores de trabajos (Pulsantes)
     {% for data in jobs_data %}
         var jobLatLng = [{{ data.lat }}, {{ data.lng }}];
-        
-        // Efecto de pulso CSS
-        var pulseIcon = L.divIcon({
-            className: 'custom-pulse-icon',
-            iconSize: [24, 24],
-            html: '<div class="pulse-dot"></div>'
-        });
-
+        var pulseIcon = L.divIcon({ className: 'custom-pulse-icon', iconSize: [24, 24], html: '<div class="pulse-dot"></div>' });
         var marker = L.marker(jobLatLng, {icon: pulseIcon}).addTo(map);
         marker.bindPopup("<div class='text-center'><b>{{ data.job.title }}</b><br><span class='text-success'>${{ data.job.budget }} MXN</span><br><a href='/market/job/{{ data.job.id }}/' class='btn btn-sm btn-primary mt-2'>Ver Trabajo</a></div>");
     {% endfor %}
     
-    // Ajustar zoom para que se vea todo el círculo
     var bounds = L.latLng(centerLat, centerLng).toBounds(radiusKm * 2000);
     map.fitBounds(bounds);
 </script>
 
 <style>
-    /* Estilos Premium para el Mapa y Pulsos */
     .leaflet-container { font-family: 'Segoe UI', Roboto, sans-serif; }
-    
     .custom-pulse-icon { background: transparent; border: none; }
-    
-    .pulse-dot {
-        width: 24px;
-        height: 24px;
-        background-color: #dc3545; /* Rojo de oportunidad */
-        border-radius: 50%;
-        border: 3px solid white;
-        box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7);
-        animation: pulse-red 1.5s infinite;
-    }
-
-    @keyframes pulse-red {
-        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
-        70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(220, 53, 69, 0); }
-        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
-    }
+    .pulse-dot { width: 24px; height: 24px; background-color: #dc3545; border-radius: 50%; border: 3px solid white; box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); animation: pulse-red 1.5s infinite; }
+    @keyframes pulse-red { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 12px rgba(220, 53, 69, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); } }
 </style>
 {% endblock %}
