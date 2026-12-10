@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+﻿{% extends 'base.html' %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4 mt-3">
     <div>
@@ -15,6 +15,31 @@
 
 <div class="row">
     <div class="col-lg-8">
+                <!-- Panel Financiero (Chart.js) -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100 bg-primary text-white">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-white-50 fw-bold mb-1">Ingresos Cobrados</h6>
+                        <h2 class="fw-bold mb-0">${{ total_earned }} <span class="fs-5">MXN</span></h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between">
+                        <div>
+                            <h6 class="text-uppercase text-muted fw-bold mb-1">Por Cobrar</h6>
+                            <h3 class="fw-bold text-dark mb-0">${{ total_pending }} <span class="fs-5 text-muted">MXN</span></h3>
+                        </div>
+                        <div style="width: 80px; height: 80px;">
+                            <canvas id="incomeChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
         <h4 class="fw-bold mb-3 mt-2">Mis Proyectos Activos</h4>
         {% for project in projects %}
         <div class="card border-0 shadow-sm mb-4">
@@ -59,9 +84,9 @@
                                 <span class="badge bg-secondary border border-secondary px-3 py-2">Pendiente de Pago</span>
                             {% endif %}
                             
-                            <!-- Botones de Acción -->
+                            <!-- Botones de AcciÃ³n -->
                             {% if not milestone.is_completed %}
-                                <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-secondary" title="Marcar como terminado físicamente">
+                                <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-secondary" title="Marcar como terminado fÃ­sicamente">
                                     <i class="bi bi-check2-square"></i> Listo
                                 </a>
                             {% endif %}
@@ -123,7 +148,7 @@
             </div>
             <div class="row mb-3">
                 <div class="col-md-6">
-                    <label class="form-label fw-bold">Categoría</label>
+                    <label class="form-label fw-bold">CategorÃ­a</label>
                     <select name="category" id="categorySelect" class="form-select" required>
                         <option value="">Selecciona...</option>
                         {% for cat in categories %}
@@ -134,13 +159,13 @@
                 <div class="col-md-6">
                     <label class="form-label fw-bold">Especialidad</label>
                     <select name="specialty" id="specialtySelect" class="form-select" required>
-                        <option value="">Primero categoría</option>
+                        <option value="">Primero categorÃ­a</option>
                     </select>
                 </div>
             </div>
             <div class="mb-3">
                 <label class="form-label fw-bold">Mensaje de WhatsApp del cliente</label>
-                <textarea name="raw_text" class="form-control bg-light" rows="3" placeholder="Ej. Hola, se rompió un tubo en el baño..." required></textarea>
+                <textarea name="raw_text" class="form-control bg-light" rows="3" placeholder="Ej. Hola, se rompiÃ³ un tubo en el baÃ±o..." required></textarea>
             </div>
             <input type="hidden" name="location" value="CDMX">
             <input type="hidden" name="required_skills" value="">
@@ -154,6 +179,30 @@
   </div>
 </div>
 
+<!-- Script para la gráfica -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const ctx = document.getElementById('incomeChart').getContext('2d');
+    const earned = parseFloat("{{ total_earned|default:0 }}");
+    const pending = parseFloat("{{ total_pending|default:0 }}");
+    
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Cobrado', 'Pendiente'],
+            datasets: [{
+                data: [earned, pending],
+                backgroundColor: ['#198754', '#ffc107'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            cutout: '75%',
+            plugins: { legend: { display: false } },
+            maintainAspectRatio: false
+        }
+    });
+</script>
 <script>
     const specialtiesData = {{ specialties_json|safe }};
     const categorySelect = document.getElementById('categorySelect');

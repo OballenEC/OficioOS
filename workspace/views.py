@@ -1,4 +1,5 @@
 ﻿from django.shortcuts import render, get_object_or_404, redirect
+from django.db.models import Sum
 from .models import Project, Milestone
 from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
 from users.models import ProfessionalProfile
@@ -61,12 +62,18 @@ def professional_dashboard(request):
     for cat in categories:
         specialties_json[cat.id] = [{'id': s.id, 'name': s.name} for s in cat.specialties.all()]
 
+    # Cálculos financieros para Chart.js
+    total_earned = Milestone.objects.filter(project__professional=request.user, status='PAID').aggregate(Sum('amount'))['amount__sum'] or 0
+    total_pending = Milestone.objects.filter(project__professional=request.user, status='PENDING').aggregate(Sum('amount'))['amount__sum'] or 0
+
     return render(request, 'workspace/dashboard.html', {
         'projects': projects, 
         'profile': profile, 
         'recommended_jobs': recommended_jobs,
         'categories': categories,
-        'specialties_json': json.dumps(specialties_json)
+        'specialties_json': json.dumps(specialties_json),
+        'total_earned': total_earned,
+        'total_pending': total_pending
     })
 
 def complete_milestone(request, milestone_id):
@@ -91,3 +98,4 @@ def client_payment_portal(request, milestone_id):
         except Exception as e:
             print(f"Error: {e}")
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
+
