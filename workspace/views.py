@@ -1,11 +1,11 @@
-﻿from django.shortcuts import render, get_object_or_404, redirect
-from django.db.models import Sum
+from django.shortcuts import render, get_object_or_404, redirect
 from .models import Project, Milestone
 from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
 from users.models import ProfessionalProfile
 from users.matching import extract_skills
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
 import qrcode
 import base64
 from io import BytesIO
@@ -56,13 +56,13 @@ def professional_dashboard(request):
             recommended_jobs.append(job)
     recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
 
-    # Catálogo para el formulario inteligente
+    # Catálogo para el formulario
     categories = TradeCategory.objects.all()
     specialties_json = {}
     for cat in categories:
         specialties_json[cat.id] = [{'id': s.id, 'name': s.name} for s in cat.specialties.all()]
 
-    # Cálculos financieros para Chart.js
+    # Finanzas
     total_earned = Milestone.objects.filter(project__professional=request.user, status='PAID').aggregate(Sum('amount'))['amount__sum'] or 0
     total_pending = Milestone.objects.filter(project__professional=request.user, status='PENDING').aggregate(Sum('amount'))['amount__sum'] or 0
 
@@ -98,4 +98,3 @@ def client_payment_portal(request, milestone_id):
         except Exception as e:
             print(f"Error: {e}")
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
-
