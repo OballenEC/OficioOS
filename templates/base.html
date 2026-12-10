@@ -10,81 +10,20 @@
         body { background-color: #f8f9fa; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; overflow-x: hidden; }
         .navbar { background-color: #0d1117; border-bottom: 3px solid #0d6efd; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .navbar-brand { color: #fff; font-weight: 800; letter-spacing: 1px; }
-        .card { border-radius: 12px; transition: transform 0.2s ease; }
-        .card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15)!important; }
         
-        /* Fondo de herramientas minimalistas expandido y dinámico */
-        .bg-tools { position: fixed; top: -10%; left: -10%; width: 120vw; height: 120vh; z-index: -1; pointer-events: none; overflow: hidden; }
-        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.04; animation: drift 20s infinite alternate ease-in-out; }
-        
-        .tool-1 { top: 5%; left: 5%; font-size: 6rem; animation-duration: 25s; }
-        .tool-2 { top: 25%; left: 15%; font-size: 9rem; animation-duration: 30s; animation-delay: -5s; }
-        .tool-3 { top: 15%; right: 10%; font-size: 7rem; animation-duration: 22s; }
-        .tool-4 { top: 60%; left: 8%; font-size: 8rem; animation-duration: 28s; animation-delay: -10s; }
-        .tool-5 { top: 45%; left: 45%; font-size: 5rem; animation-duration: 18s; }
-        .tool-6 { top: 75%; right: 15%; font-size: 10rem; animation-duration: 35s; animation-delay: -15s; }
-        .tool-7 { bottom: 5%; left: 40%; font-size: 6rem; animation-duration: 24s; }
-        .tool-8 { top: 80%; left: 20%; font-size: 5rem; animation-duration: 20s; animation-delay: -2s; }
-        .tool-9 { top: 40%; right: 5%; font-size: 6rem; animation-duration: 26s; }
-        .tool-10 { bottom: 20%; right: 30%; font-size: 7rem; animation-duration: 32s; animation-delay: -8s; }
-        .tool-11 { top: 10%; left: 35%; font-size: 4rem; animation-duration: 21s; }
-        .tool-12 { bottom: 10%; left: 5%; font-size: 5rem; animation-duration: 27s; animation-delay: -12s; }
-        
-        .tool-13 { top: 35%; left: 80%; font-size: 7rem; animation-duration: 29s; }
-        .tool-14 { top: 85%; left: 50%; font-size: 5rem; animation-duration: 23s; animation-delay: -4s; }
-        .tool-15 { top: 55%; right: 40%; font-size: 6rem; animation-duration: 31s; }
-        .tool-16 { bottom: 15%; right: 5%; font-size: 8rem; animation-duration: 26s; animation-delay: -18s; }
-        .tool-17 { top: 5%; right: 35%; font-size: 5rem; animation-duration: 19s; }
-        .tool-18 { top: 70%; left: 30%; font-size: 6rem; animation-duration: 33s; animation-delay: -7s; }
-        .tool-19 { top: 20%; left: 60%; font-size: 4rem; animation-duration: 22s; }
-        .tool-20 { bottom: 25%; left: 75%; font-size: 7rem; animation-duration: 28s; animation-delay: -14s; }
-        .tool-21 { top: 50%; left: 2%; font-size: 5rem; animation-duration: 24s; }
-        .tool-22 { top: 30%; right: 2%; font-size: 6rem; animation-duration: 30s; animation-delay: -3s; }
-        .tool-23 { bottom: 2%; left: 55%; font-size: 4rem; animation-duration: 20s; }
-        .tool-24 { top: 95%; right: 20%; font-size: 6rem; animation-duration: 34s; animation-delay: -11s; }
-
-        /* Animación de deriva (parallax suave) */
-        @keyframes drift {
-            0% { transform: translate(0, 0) rotate(0deg) scale(1); }
-            50% { transform: translate(30px, -40px) rotate(15deg) scale(1.05); }
-            100% { transform: translate(-20px, 30px) rotate(-10deg) scale(0.95); }
-        }
-
         /* Efecto Glassmorphism para las tarjetas */
-        .card { border-radius: 16px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.5); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card { border-radius: 16px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.6); transition: transform 0.3s ease, box-shadow 0.3s ease; }
         .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important; }
-            100% { transform: translateY(0px) rotate(0deg); }
-        }
+
+        /* Fondo de herramientas */
+        .bg-tools { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; }
+        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.05; }
     </style>
 </head>
 <body>
-    <!-- Fondo de Herramientas (24 ÃƒÂ­conos) -->
-    <div class="bg-tools">
-        <i class="bi bi-wrench tool-icon tool-1"></i>
-        <i class="bi bi-gear tool-icon tool-2"></i>
-        <i class="bi bi-hammer tool-icon tool-3"></i>
-        <i class="bi bi-tools tool-icon tool-4"></i>
-        <i class="bi bi-screwdriver tool-icon tool-5"></i>
-        <i class="bi bi-paint-bucket tool-icon tool-6"></i>
-        <i class="bi bi-lightning-charge tool-icon tool-7"></i>
-        <i class="bi bi-cone-striped tool-icon tool-8"></i>
-        <i class="bi bi-plug tool-icon tool-9"></i>
-        <i class="bi bi-nut tool-icon tool-10"></i>
-        <i class="bi bi-rulers tool-icon tool-11"></i>
-        <i class="bi bi-scissors tool-icon tool-12"></i>
-        
-        <i class="bi bi-wrench tool-icon tool-13"></i>
-        <i class="bi bi-gear tool-icon tool-14"></i>
-        <i class="bi bi-hammer tool-icon tool-15"></i>
-        <i class="bi bi-tools tool-icon tool-16"></i>
-        <i class="bi bi-screwdriver tool-icon tool-17"></i>
-        <i class="bi bi-paint-bucket tool-icon tool-18"></i>
-        <i class="bi bi-lightning-charge tool-icon tool-19"></i>
-        <i class="bi bi-cone-striped tool-icon tool-20"></i>
-        <i class="bi bi-plug tool-icon tool-21"></i>
-        <i class="bi bi-nut tool-icon tool-22"></i>
-        <i class="bi bi-rulers tool-icon tool-23"></i>
-        <i class="bi bi-scissors tool-icon tool-24"></i>
+    <!-- Fondo de Herramientas (24 íconos) -->
+    <div class="bg-tools" id="toolBackground">
+        <!-- Generamos 24 íconos de forma dinámica en JS para no llenar el HTML -->
     </div>
 
     <nav class="navbar navbar-expand-lg mb-4 sticky-top">
@@ -102,5 +41,84 @@
         {% block content %}{% endblock %}
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Script de Animación de Fondo -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const bgContainer = document.getElementById('toolBackground');
+            const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
+            const tools = [];
+
+            // 1. Crear 24 herramientas distribuidas
+            for (let i = 0; i < 24; i++) {
+                const iconDiv = document.createElement('i');
+                iconDiv.className = `bi bi-${icons[i % icons.length]} tool-icon`;
+                // Tamaños aleatorios entre 4rem y 9rem
+                const size = Math.random() * 5 + 4; 
+                iconDiv.style.fontSize = `${size}rem`;
+                bgContainer.appendChild(iconDiv);
+                
+                // Configuración inicial de cada herramienta
+                tools.push({
+                    element: iconDiv,
+                    x: Math.random() * (window.innerWidth - 100),
+                    y: Math.random() * (window.innerHeight - 100),
+                    vx: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.8 + 0.3), // Velocidad X
+                    vy: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 0.8 + 0.3), // Velocidad Y
+                    rotation: Math.random() * 360
+                });
+            }
+
+            // 2. Función de animación (Bucle)
+            function animate() {
+                tools.forEach(tool => {
+                    const el = tool.element;
+                    const width = el.offsetWidth;
+                    const height = el.offsetHeight;
+
+                    // Mover
+                    tool.x += tool.vx;
+                    tool.y += tool.vy;
+                    tool.rotation += tool.vx * 0.5; // Rotación continua suave
+
+                    // Detectar rebote en bordes X
+                    if (tool.x <= 0) {
+                        tool.x = 0;
+                        tool.vx *= -1;
+                    } else if (tool.x + width >= window.innerWidth) {
+                        tool.x = window.innerWidth - width;
+                        tool.vx *= -1;
+                    }
+
+                    // Detectar rebote en bordes Y
+                    if (tool.y <= 0) {
+                        tool.y = 0;
+                        tool.vy *= -1;
+                    } else if (tool.y + height >= window.innerHeight) {
+                        tool.y = window.innerHeight - height;
+                        tool.vy *= -1;
+                    }
+
+                    // Aplicar estilos
+                    el.style.left = `${tool.x}px`;
+                    el.style.top = `${tool.y}px`;
+                    el.style.transform = `rotate(${tool.rotation}deg)`;
+                });
+
+                requestAnimationFrame(animate);
+            }
+
+            // Iniciar animación
+            animate();
+
+            // Ajustar posiciones si se redimensiona la ventana
+            window.addEventListener('resize', () => {
+                tools.forEach(tool => {
+                    if (tool.x > window.innerWidth) tool.x = window.innerWidth - 100;
+                    if (tool.y > window.innerHeight) tool.y = window.innerHeight - 100;
+                });
+            });
+        });
+    </script>
 </body>
 </html>
