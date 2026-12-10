@@ -9,70 +9,89 @@
     <style>
         body { background-color: #f8f9fa; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; overflow-x: hidden; }
         
-        /* Navbar limpia */
+        /* Navbar */
         .navbar { background-color: #0d1117; border-bottom: 3px solid #0d6efd; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
         .navbar-brand { color: #fff; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
-        .navbar-brand:hover { color: #fff; }
         
-        /* Efecto Glassmorphism para las tarjetas */
-        .card { border-radius: 16px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.6); transition: transform 0.3s ease, box-shadow 0.3s ease; }
-        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important; }
-
-        /* Fondo de herramientas */
+        /* Tarjetas y Fondo */
+        .card { border-radius: 16px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.6); }
         .bg-tools { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; }
-        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.04; }
+        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.06; }
 
-        /* BotÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³n Flotante de Mensajes */
+        /* Botón Flotante de Mensajes */
         .fab-chat {
             position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px;
             background: linear-gradient(135deg, #0d6efd, #0dcaf0); color: white; border-radius: 50%;
             display: flex; align-items: center; justify-content: center; font-size: 28px;
-            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); z-index: 1050; transition: all 0.3s ease; text-decoration: none;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); z-index: 1050; transition: all 0.3s ease; cursor: pointer; border: none;
         }
-        .fab-chat:hover { transform: scale(1.1) rotate(5deg); color: white; box-shadow: 0 8px 25px rgba(13, 110, 253, 0.6); }
-        .fab-badge {
-            position: absolute; top: 0; right: 0; background-color: #dc3545; color: white; border-radius: 50%;
-            width: 20px; height: 20px; font-size: 12px; display: flex; align-items: center; justify-content: center; border: 2px solid white;
-        }
+        .fab-chat:hover { transform: scale(1.1) rotate(5deg); box-shadow: 0 8px 25px rgba(13, 110, 253, 0.6); }
+        
+        /* Offcanvas (Paneles deslizantes) */
+        .offcanvas { background-color: #f8f9fa; }
+        .list-group-item { border-radius: 12px !important; margin-bottom: 5px; border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
     </style>
 </head>
 <body>
-    <!-- Contenedor de PartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­culas (Herramientas) -->
+    <!-- Fondo de Partículas -->
     <div class="bg-tools" id="toolBackground"></div>
 
+    <!-- MENÚ LATERAL GLOBAL (Izquierda) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="globalMenu" style="width: 300px;">
+        <div class="offcanvas-header bg-dark text-white border-bottom border-primary pb-3">
+            <h5 class="offcanvas-title fw-bold"><i class="bi bi-tools text-primary"></i> OficioOS</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-4">
+            <div class="text-center mb-4">
+                <div class="bg-primary text-white rounded-circle d-inline-flex justify-content-center align-items-center mb-2 shadow" style="width: 70px; height: 70px; font-size: 28px;">
+                    {% if user.is_authenticated %}{{ user.username|first|upper }}{% else %}?{% endif %}
+                </div>
+                <h6 class="fw-bold mb-0">{% if user.is_authenticated %}{{ user.username }}{% else %}Invitado{% endif %}</h6>
+                <p class="text-muted small">Bienvenido a tu ecosistema</p>
+            </div>
+            
+            <div class="d-grid gap-2">
+                {% if user.is_authenticated %}
+                    <a href="/workspace/dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-speedometer2 text-primary me-2"></i> Panel Profesional</a>
+                    <a href="/workspace/client-dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-briefcase text-success me-2"></i> Panel Cliente</a>
+                    <a href="/market/board/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-geo-alt text-danger me-2"></i> Radar Geográfico</a>
+                    <a href="/users/talent/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-people text-info me-2"></i> Buscar Talento</a>
+                    <a href="/users/profile/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-person-badge text-warning me-2"></i> Mi Perfil Público</a>
+                    <hr>
+                    <a href="/users/logout/" class="btn btn-outline-danger text-start"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
+                {% else %}
+                    <a href="/users/login/" class="btn btn-primary w-100 fw-bold">Iniciar Sesión</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
     <nav class="navbar navbar-expand-lg mb-4 sticky-top">
         <div class="container-fluid px-4">
-            <a class="navbar-brand" href="/workspace/dashboard/"><i class="bi bi-tools text-primary"></i> OficioOS</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <div class="ms-auto d-flex align-items-center gap-2 mt-3 mt-lg-0">
-                    {% if user.is_authenticated %}
-                        <a href="/workspace/dashboard/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-speedometer2"></i> Panel Pro</a>
-                        <a href="/workspace/client-dashboard/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-person-lines-fill"></i> Panel Cliente</a>
-                        <a href="/market/board/" class="btn btn-outline-light btn-sm rounded-pill px-3"><i class="bi bi-geo-alt"></i> Radar</a>
-                        <div class="dropdown ms-2">
-                            <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-person-circle me-1"></i> {{ user.username }}
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                                <li><h6 class="dropdown-header">Mis Accesos</h6></li>
-                                <li><a class="dropdown-item" href="/workspace/dashboard/"><i class="bi bi-tools text-primary"></i> Panel Profesional</a></li>
-                                <li><a class="dropdown-item" href="/workspace/client-dashboard/"><i class="bi bi-briefcase text-success"></i> Panel Cliente</a></li>
-                                <li><a class="dropdown-item" href="/users/profile/"><i class="bi bi-person-badge"></i> Mi Perfil PÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Âºblico</a></li>
-                                <li><hr class="dropdown-divider"></li>
-                                {% if user.is_staff %}
-                                    <li><a class="dropdown-item text-primary" href="/admin/"><i class="bi bi-shield-lock"></i> Panel Admin</a></li>
-                                {% endif %}
-                                <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/"><i class="bi bi-box-arrow-right"></i> Cerrar SesiÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³n</a></li>
-                            </ul>
-                        </div>
-                    {% else %}
-                        <a href="/market/board/" class="btn btn-outline-light btn-sm rounded-pill px-3">Explorar</a>
-                        <a href="/users/login/" class="btn btn-primary btn-sm rounded-pill px-4 fw-bold">Iniciar SesiÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³n</a>
-                    {% endif %}
-                </div>
+            <div class="d-flex align-items-center">
+                <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#globalMenu">
+                    <i class="bi bi-list fs-4"></i>
+                </button>
+                <a class="navbar-brand" href="/workspace/dashboard/">OficioOS</a>
+            </div>
+            
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a href="/workspace/inbox/" class="btn btn-outline-light btn-sm rounded-pill px-3 d-none d-md-block"><i class="bi bi-chat"></i> Mensajes</a>
+                {% if user.is_authenticated %}
+                    <div class="dropdown">
+                        <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            {{ user.username }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><a class="dropdown-item" href="/users/profile/">Mi Perfil</a></li>
+                            {% if user.is_staff %}<li><a class="dropdown-item text-primary" href="/admin/">Panel Admin</a></li>{% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/">Cerrar Sesión</a></li>
+                        </ul>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </nav>
@@ -81,128 +100,88 @@
         {% block content %}{% endblock %}
     </div>
 
+    <!-- BOTÓN FLOTANTE Y PANEL DE CHAT (Derecha) -->
     {% if user.is_authenticated %}
-    <a href="/workspace/inbox/" class="fab-chat" title="Mensajes de Proyectos">
+    <button class="fab-chat" type="button" data-bs-toggle="offcanvas" data-bs-target="#chatOverlay">
         <i class="bi bi-chat-dots-fill"></i>
         <span class="fab-badge">1</span>
-    </a>
+    </button>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="chatOverlay" style="width: 400px;">
+        <div class="offcanvas-header bg-primary text-white">
+            <h5 class="offcanvas-title fw-bold"><i class="bi bi-chat-dots"></i> Bandeja de Entrada</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body p-3 bg-light">
+            <a href="/workspace/inbox/" class="btn btn-outline-primary w-100 mb-3 rounded-pill fw-bold">Ver Bandeja Completa</a>
+            <div class="list-group">
+                <!-- Aquí se listarían los proyectos, pero para no sobrecargar la vista base, solo mostramos un acceso rápido -->
+                <p class="text-muted small text-center mt-3">Tus mensajes aparecen aquí. Entra al Timeline de un proyecto para chatear.</p>
+            </div>
+        </div>
+    </div>
     {% endif %}
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- Motor de PartÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â­culas con ColisiÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Â ÃƒÂ¢Ã¢â€šÂ¬Ã¢â€žÂ¢ÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â³n -->
-    <style>
-        /* Hacemos los ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­conos un poco mÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡s visibles */
-        .tool-icon { 
-            position: absolute; 
-            color: #0d6efd; 
-            opacity: 0.06; /* Mayor visibilidad */
-        }
-    </style>
+    <!-- Motor de Partículas -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const bgContainer = document.getElementById('toolBackground');
+            if(!bgContainer) return;
             const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
             const particles = [];
-            const NUM_PARTICLES = 100; // Un poco menos porque serÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡n mÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡s grandes
-            const PADDING = 10; // ColchÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³n para que no se toquen visualmente
+            const NUM_PARTICLES = 100;
+            const PADDING = 10;
 
             for (let i = 0; i < NUM_PARTICLES; i++) {
                 const el = document.createElement('i');
                 el.className = `bi bi-${icons[i % icons.length]} tool-icon`;
-                
-                // Figuras MUCHO mÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡s grandes (entre 60px y 120px)
-                const size = Math.floor(Math.random() * 60) + 60; 
+                const size = Math.floor(Math.random() * 60) + 60;
                 el.style.fontSize = `${size}px`;
-                
-                el.style.left = '0px';
-                el.style.top = '0px';
-                el.style.willChange = 'transform'; 
+                el.style.left = '0px'; el.style.top = '0px'; el.style.willChange = 'transform'; 
                 bgContainer.appendChild(el);
-
                 const radius = size / 2;
-                
-                // PosiciÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³n inicial aleatoria
                 const x = Math.random() * (window.innerWidth - size);
                 const y = Math.random() * (window.innerHeight - size);
-                
-                // Velocidad diagonal
                 const angle = Math.random() * Math.PI * 2;
-                const speed = Math.random() * 0.5 + 0.3; // Velocidad suave
-                
-                particles.push({
-                    element: el,
-                    x: x,
-                    y: y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    radius: radius + PADDING,
-                    rotation: Math.random() * 360
-                });
+                const speed = Math.random() * 0.5 + 0.3;
+                particles.push({ element: el, x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, radius: radius + PADDING, rotation: Math.random() * 360 });
             }
 
             function animate() {
                 for (let i = 0; i < particles.length; i++) {
                     const p1 = particles[i];
-                    
-                    // Mover
-                    p1.x += p1.vx;
-                    p1.y += p1.vy;
-                    p1.rotation += p1.vx * 0.1;
+                    p1.x += p1.vx; p1.y += p1.vy; p1.rotation += p1.vx * 0.1;
 
-                    // --- LÃƒÆ’Ã†â€™ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œGICA DE TOROIDE (WRAP AROUND) ---
-                    // Si sale por la derecha, aparece por la izquierda
-                    if (p1.x > window.innerWidth) { p1.x = -p1.radius * 2; } 
-                    else if (p1.x < -p1.radius * 2) { p1.x = window.innerWidth; }
-                    
-                    // Si sale por abajo, aparece por arriba
-                    if (p1.y > window.innerHeight) { p1.y = -p1.radius * 2; } 
-                    else if (p1.y < -p1.radius * 2) { p1.y = window.innerHeight; }
+                    if (p1.x > window.innerWidth) p1.x = -p1.radius * 2; else if (p1.x < -p1.radius * 2) p1.x = window.innerWidth;
+                    if (p1.y > window.innerHeight) p1.y = -p1.radius * 2; else if (p1.y < -p1.radius * 2) p1.y = window.innerHeight;
 
-                    // Comprobar colisiones con otras partÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­culas
                     for (let j = i + 1; j < particles.length; j++) {
                         const p2 = particles[j];
-                        
-                        // Distancia entre centros
                         const dx = (p2.x + p2.radius) - (p1.x + p1.radius);
                         const dy = (p2.y + p2.radius) - (p1.y + p1.radius);
                         const distance = Math.sqrt(dx * dx + dy * dy);
                         const minDist = p1.radius + p2.radius;
 
                         if (distance < minDist) {
-                            // FÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â­sica de rebote elÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡stico
                             const angle = Math.atan2(dy, dx);
-                            const sin = Math.sin(angle);
-                            const cos = Math.cos(angle);
-
-                            const v1x = p1.vx * cos + p1.vy * sin;
-                            const v1y = p1.vy * cos - p1.vx * sin;
-                            const v2x = p2.vx * cos + p2.vy * sin;
-                            const v2y = p2.vy * cos - p2.vx * sin;
-
-                            const tempVx = v1x;
-                            const tempVy = v1y;
+                            const sin = Math.sin(angle); const cos = Math.cos(angle);
+                            const v1x = p1.vx * cos + p1.vy * sin; const v1y = p1.vy * cos - p1.vx * sin;
+                            const v2x = p2.vx * cos + p2.vy * sin; const v2y = p2.vy * cos - p2.vx * sin;
+                            const tempVx = v1x; const tempVy = v1y;
+                            p1.vx = v2x * cos - v2y * sin; p1.vy = v2y * cos + v2x * sin;
+                            p2.vx = tempVx * cos - tempVy * sin; p2.vy = tempVy * cos + tempVx * sin;
                             
-                            p1.vx = v2x * cos - v2y * sin;
-                            p1.vy = v2y * cos + v2x * sin;
-                            p2.vx = tempVx * cos - tempVy * sin;
-                            p2.vy = tempVy * cos + tempVx * sin;
-
-                            // Empujar para separarlos (Overlap correction)
                             const overlap = minDist - distance;
-                            p1.x -= Math.cos(angle) * (overlap / 2);
-                            p1.y -= Math.sin(angle) * (overlap / 2);
-                            p2.x += Math.cos(angle) * (overlap / 2);
-                            p2.y += Math.sin(angle) * (overlap / 2);
+                            p1.x -= Math.cos(angle) * (overlap / 2); p1.y -= Math.sin(angle) * (overlap / 2);
+                            p2.x += Math.cos(angle) * (overlap / 2); p2.y += Math.sin(angle) * (overlap / 2);
                         }
                     }
-
-                    // Aplicar transformaciones
                     p1.element.style.transform = `translate(${p1.x}px, ${p1.y}px) rotate(${p1.rotation}deg)`;
                 }
                 requestAnimationFrame(animate);
             }
-
             animate();
         });
     </script>
