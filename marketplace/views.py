@@ -1,8 +1,8 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import JobRequest, Proposal, TradeCategory, TradeSpecialty
+from .models import JobRequest, Proposal, TradeCategory
 from django.contrib.auth.models import User
 from workspace.models import Project, Milestone
-from users.matching import get_matching_professionals
+from users.matching import extract_skills
 import math
 
 def calculate_distance(lat1, lon1, lat2, lon2):
@@ -15,15 +15,15 @@ def calculate_distance(lat1, lon1, lat2, lon2):
 
 def job_board(request):
     location_query = request.GET.get('location', 'CDMX')
-    category_id = request.GET.get('category', '')
+    skill_query = request.GET.get('skill', '')
     radius_km = int(request.GET.get('radius', 50))
     
     locations = {'CDMX': (19.4326, -99.1332), 'Edomex': (19.2850, -99.6500), 'Guadalajara': (20.6597, -103.3496), 'Monterrey': (25.6866, -100.3161), 'Puebla': (19.0414, -98.2063)}
     center_coords = locations.get(location_query, locations['CDMX'])
     
     jobs = JobRequest.objects.filter(status='OPEN').order_by('-created_at')
-    if category_id:
-        jobs = jobs.filter(category_id=category_id)
+    if skill_query:
+        jobs = jobs.filter(required_skills__icontains=skill_query)
         
     filtered_jobs = []
     for job in jobs:
@@ -32,34 +32,86 @@ def job_board(request):
         if dist <= radius_km:
             filtered_jobs.append({'job': job, 'distance': round(dist, 1), 'lat': job_coords[0], 'lng': job_coords[1]})
             
-    categories = TradeCategory.objects.all()
-            
+    # --- Lógica de Recomendaciones Inteligentes ---
+    suggested_jobs = []
+    if not filtered_jobs and request.user.is_authenticated and hasattr(request.user, 'profile'):
+        profile = request.user.profile
+        my_specialties = profile.specialties.all()
+        my_skills = extract_skills(profile.skills)
+        
+        all_jobs = JobRequest.objects.filter(status='OPEN').exclude(id__in=[j['job'].id for j in filtered_jobs])
+        
+        matched_jobs = []
+        for job in all_jobs:
+            score = 0
+            # Coincidencia de especialidad
+            if job.specialty and job.specialty in my_specialties:
+                score += 50
+            # Coincidencia de habilidades
+            job_skills = extract_skills(job.required_skills)
+            overlap = set(my_skills).intersection(set(job_skills))
+            if job_skills and overlap:
+                score += int((len(overlap) / len(job_skills)) * 30)
+                
+            if score > 0:
+                matched_jobs.append(job)
+                
+        # Tomamos las 3 mejores recomendaciones
+        suggested_jobs = matched_jobs[:3]
+        
+    # Si no hay recomendaciones (ej. no está logueado), mostramos las más recientes
+    if not suggested_jobs:
+        suggested_jobs = JobRequest.objects.filter(status='OPEN').order_by('-created_at')[:3]
+
     return render(request, 'marketplace/job_board.html', {
-        'jobs_data': filtered_jobs, 'location_query': location_query, 'category_query': category_id, 'radius_km': radius_km, 'center_lat': center_coords[0], 'center_lng': center_coords[1], 'categories': categories
+        'jobs_data': filtered_jobs, 
+        'suggested_jobs': suggested_jobs,
+        'location_query': location_query,
+        'skill_query': skill_query,
+        'radius_km': radius_km,
+        'center_lat': center_coords[0],
+        'center_lng': center_coords[1]
     })
 
 def job_detail(request, job_id):
     job = get_object_or_404(JobRequest, id=job_id)
     proposals = job.proposals.all()
-    matching_pros = get_matching_professionals(job)
     
     if request.method == 'POST':
         price = request.POST.get('price')
-        cover = request.POST.get('cover_letter', '')
         time_est = request.POST.get('estimated_time')
-        Proposal.objects.create(job=job, professional=User.objects.first(), price=price, estimated_time=time_est, cover_letter=cover, status='PENDING')
+        cover = request.POST.get('cover_letter', '')
+        
+        Proposal.objects.create(
+            job=job,
+            professional=request.user if request.user.is_authenticated else User.objects.first(),
+            price=price,
+            estimated_time=time_est,
+            cover_letter=cover,
+            status='PENDING'
+        )
         return redirect('job_detail', job_id=job.id)
 
-    return render(request, 'marketplace/job_detail.html', {'job': job, 'proposals': proposals, 'matching_pros': matching_pros})
+    return render(request, 'marketplace/job_detail.html', {'job': job, 'proposals': proposals})
 
 def accept_proposal(request, proposal_id):
     proposal = get_object_or_404(Proposal, id=proposal_id)
     job = proposal.job
+    
     job.status = 'IN_PROGRESS'
     job.save()
     proposal.status = 'ACCEPTED'
     proposal.save()
     
-    project = Project.objects.create(job=job, professional=proposal.professional, client=job.client, total=proposal.price, status='PENDING', skills_used=job.required_skills)
+    # CORRECCIÓN: Eliminado 'skills_used' que causaba el error
+    project = Project.objects.create(
+        job=job,
+        professional=proposal.professional,
+        client=job.client,
+        total=proposal.price,
+        status='PENDING'
+    )
     Milestone.objects.create(project=project, title="Inicio del trabajo", description=f"Sede: {job.location}")
-    return redirect('dashboard')
+    
+    # Redirigir directamente al Timeline del proyecto
+    return redirect('project_detail', project_id=project.id)

@@ -13,7 +13,7 @@
                     </div>
                     <div>
                         <h5 class="mb-0 fw-bold text-dark">Radar de Oportunidades</h5>
-                        <p class="mb-0 text-muted small">Configura tu zona de búsqueda</p>
+                        <p class="mb-0 text-muted small">Configura tu zona de bÃºsqueda</p>
                     </div>
                 </div>
 
@@ -24,7 +24,7 @@
                             <input type="text" name="skill" class="form-control border-secondary" placeholder="Ej. Electricidad" value="{{ skill_query }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-muted">Ubicación Central</label>
+                            <label class="form-label small fw-bold text-muted">UbicaciÃ³n Central</label>
                             <select name="location" id="locationSelect" class="form-select border-secondary">
                                 <option value="CDMX" {% if location_query == 'CDMX' %}selected{% endif %}>CDMX</option>
                                 <option value="Edomex" {% if location_query == 'Edomex' %}selected{% endif %}>Edomex</option>
@@ -40,8 +40,8 @@
                             <input type="range" name="radius" class="form-range" min="5" max="100" step="5" value="{{ radius_km }}" id="radiusSlider">
                         </div>
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="locateUser()" title="Usar mi ubicación real">
-                                <i class="bi bi-crosshair"></i> Mi Ubicación
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="locateUser()" title="Usar mi ubicaciÃ³n real">
+                                <i class="bi bi-crosshair"></i> Mi UbicaciÃ³n
                             </button>
                             <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">
                                 <i class="bi bi-search"></i> Escanear
@@ -70,7 +70,7 @@
                             <h5 class="text-success fw-bold mb-0">${{ data.job.budget }}</h5>
                         </div>
                         <p class="text-muted small mb-3">
-                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ data.job.location }} (a {{ data.distance }} km) • Por {{ data.job.client.username }}
+                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ data.job.location }} (a {{ data.distance }} km) â€¢ Por {{ data.job.client.username }}
                         </p>
                         <p class="card-text text-secondary mb-4">{{ data.job.description }}</p>
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
@@ -84,7 +84,7 @@
             <div class="col-12 text-center py-4">
                 <i class="bi bi-geo-alt text-muted display-4"></i>
                 <h5 class="text-muted mt-2">No hay trabajos en este radio exacto.</h5>
-                <p class="text-muted">Te sugerimos estas ofertas recientes en otras zonas:</p>
+                <p class="text-muted fw-bold text-primary"><i class="bi bi-stars"></i> Recomendaciones basadas en tu perfil:</p>
             </div>
             {% for data in suggested_jobs %}
             <div class="col-md-6 mb-4">
@@ -98,7 +98,7 @@
                             <h5 class="text-success fw-bold mb-0">${{ data.budget }}</h5>
                         </div>
                         <p class="text-muted small mb-3">
-                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ data.location }} • Por {{ data.client.username }}
+                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ data.location }} â€¢ Por {{ data.client.username }}
                         </p>
                         <p class="card-text text-secondary mb-4">{{ data.description }}</p>
                         <a href="/market/job/{{ data.id }}/" class="btn btn-outline-primary fw-bold rounded-pill px-4">Postularse</a>
@@ -121,7 +121,7 @@
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' }).addTo(map);
 
     var radiusCircle = L.circle([centerLat, centerLng], { color: '#0d6efd', fillColor: '#0d6efd', fillOpacity: 0.1, weight: 2, radius: radiusKm * 1000 }).addTo(map);
-    var centerMarker = L.circleMarker([centerLat, centerLng], { radius: 8, fillColor: '#0d6efd', color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.8 }).addTo(map).bindPopup("<b>Zona de Búsqueda Central</b>");
+    var centerMarker = L.circleMarker([centerLat, centerLng], { radius: 8, fillColor: '#0d6efd', color: '#fff', weight: 2, opacity: 1, fillOpacity: 0.8 }).addTo(map).bindPopup("<b>Zona de BÃºsqueda Central</b>");
 
     {% for data in jobs_data %}
         var jobLatLng = [{{ data.lat }}, {{ data.lng }}];
@@ -159,7 +159,7 @@
         radiusCircle.setLatLng(userLocation);
         centerMarker.setLatLng(userLocation);
         map.fitBounds(radiusCircle.getBounds());
-        centerMarker.bindPopup("<b>Tu ubicación real</b>").openPopup();
+        centerMarker.bindPopup("<b>Tu ubicaciÃ³n real</b>").openPopup();
         locationSelect.value = "";
     });
 </script>
