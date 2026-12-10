@@ -6,6 +6,7 @@ class ProfessionalProfile(models.Model):
     bio = models.TextField(blank=True)
     location = models.CharField(max_length=255, blank=True)
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=5.00)
+    experience_years = models.PositiveIntegerField(default=0, help_text="Años de experiencia")
     skills = models.TextField(blank=True, help_text="Habilidades separadas por coma")
     
     def __str__(self):

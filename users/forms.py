@@ -4,16 +4,12 @@ from .models import ProfessionalProfile, ClientProfile
 class ProfessionalProfileForm(forms.ModelForm):
     class Meta:
         model = ProfessionalProfile
-        fields = ['bio', 'location', 'skills']
+        fields = ['bio', 'location', 'experience_years', 'skills']
         widgets = {
-            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Describe tu experiencia, especialidades, etc.'}),
-            'location': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. CDMX, Guadalajara'}),
-            'skills': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Electricidad, Plomería, Carpintería'}),
-        }
-        labels = {
-            'bio': 'Sobre mí',
-            'location': 'Ubicación',
-            'skills': 'Habilidades (separadas por coma)',
+            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
+            'location': forms.TextInput(attrs={'class': 'form-control'}),
+            'experience_years': forms.NumberInput(attrs={'class': 'form-control'}),
+            'skills': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej. Electricidad, Redes'}),
         }
 
 class ClientProfileForm(forms.ModelForm):
@@ -22,6 +18,6 @@ class ClientProfileForm(forms.ModelForm):
         fields = ['company_name', 'bio', 'location']
         widgets = {
             'company_name': forms.TextInput(attrs={'class': 'form-control'}),
-            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
+            'bio': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'location': forms.TextInput(attrs={'class': 'form-control'}),
         }

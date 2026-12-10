@@ -1,43 +1,73 @@
 ﻿{% extends 'base.html' %}
 {% block content %}
-<div class="row justify-content-center mt-3">
-    <div class="col-md-10">
-        <div class="card border-0 shadow-sm mb-4 bg-primary bg-opacity-10">
-            <div class="card-body p-4 text-center">
-                <h3 class="fw-bold text-primary mb-3">Encuentra al profesional ideal</h3>
-                <form method="GET" class="d-flex justify-content-center">
-                    <div class="input-group w-75 shadow-sm rounded-pill overflow-hidden">
-                        <span class="input-group-text bg-white border-0 ps-4"><i class="bi bi-search"></i></span>
-                        <input type="text" name="q" class="form-control border-0 shadow-none" placeholder="Buscar por habilidad (Ej. Electricidad, Carpintería)" value="{{ query }}">
-                        <button class="btn btn-dark px-4 fw-bold" type="submit">Buscar</button>
+<div class="row mt-4">
+    <!-- Sidebar de Filtros -->
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm sticky-top" style="top: 100px;">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4"><i class="bi bi-funnel"></i> Filtros Técnicos</h5>
+                <form method="GET">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Habilidad</label>
+                        <input type="text" name="q" class="form-control" placeholder="Ej. Electricidad" value="{{ query }}">
                     </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Ubicación</label>
+                        <select name="location" class="form-select">
+                            <option value="">Todas</option>
+                            <option value="CDMX" {% if location_query == 'CDMX' %}selected{% endif %}>CDMX</option>
+                            <option value="Edomex" {% if location_query == 'Edomex' %}selected{% endif %}>Edomex</option>
+                            <option value="Guadalajara" {% if location_query == 'Guadalajara' %}selected{% endif %}>Guadalajara</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-muted">Calificación Mínima</label>
+                        <select name="rating" class="form-select">
+                            <option value="">Cualquiera</option>
+                            <option value="4" {% if rating_query == '4' %}selected{% endif %}>4+ Estrellas</option>
+                            <option value="4.5" {% if rating_query == '4.5' %}selected{% endif %}>4.5+ Estrellas</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-dark w-100 fw-bold">Aplicar Filtros</button>
+                    <a href="/users/talent/" class="btn btn-link w-100 text-muted text-decoration-none mt-2">Limpiar</a>
                 </form>
             </div>
         </div>
+    </div>
 
+    <!-- Resultados -->
+    <div class="col-md-9">
+        <h4 class="fw-bold mb-4">Resultados de Búsqueda ({{ profiles|length }})</h4>
         <div class="row">
             {% for profile in profiles %}
-            <div class="col-md-4 mb-4">
-                <div class="card border-0 shadow-sm h-100 text-center">
+            <div class="col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
                     <div class="card-body p-4">
-                        <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center mx-auto mb-3" style="width: 80px; height: 80px; font-size: 30px;">
-                            {{ profile.user.username|first|upper }}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 50px; height: 50px; font-size: 20px;">
+                                {{ profile.user.username|first|upper }}
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0">{{ profile.user.username }}</h5>
+                                <p class="text-muted small mb-0"><i class="bi bi-geo-alt"></i> {{ profile.location }} | {{ profile.experience_years }} años exp.</p>
+                            </div>
                         </div>
-                        <h5 class="fw-bold mb-1">{{ profile.user.username }}</h5>
-                        <p class="text-warning mb-2">★ {{ profile.rating }}</p>
-                        <p class="small text-muted mb-3">{{ profile.bio|truncatechars:50 }}</p>
+                        <p class="small text-secondary mb-3">{{ profile.bio|truncatechars:80 }}</p>
                         <div class="mb-3">
                             {% for skill in profile.skills.split|slice:":3" %}
                                 <span class="badge bg-light text-dark border">{{ skill }}</span>
                             {% endfor %}
                         </div>
-                        <a href="/users/profile/{{ profile.user.id }}/" class="btn btn-outline-primary w-100 rounded-pill">Ver Perfil</a>
+                        <div class="d-flex justify-content-between align-items-center mt-auto">
+                            <span class="text-warning fw-bold"><i class="bi bi-star-fill"></i> {{ profile.rating }}</span>
+                            <a href="/users/profile/{{ profile.user.id }}/" class="btn btn-sm btn-outline-primary rounded-pill">Ver Perfil</a>
+                        </div>
                     </div>
                 </div>
             </div>
             {% empty %}
             <div class="col-12 text-center py-5">
-                <p class="text-muted">No se encontraron profesionales con esos criterios.</p>
+                <h5 class="text-muted">No se encontraron profesionales con esos filtros.</h5>
             </div>
             {% endfor %}
         </div>
