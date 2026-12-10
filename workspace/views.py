@@ -17,6 +17,7 @@ def professional_dashboard(request):
         location = request.POST.get('location', 'CDMX')
         required_skills = request.POST.get('required_skills', '')
         
+        # Creamos el trabajo asignando al usuario logueado como cliente
         job = JobRequest.objects.create(
             title=f"Servicio para {client_name}",
             description=raw_text,
@@ -25,6 +26,7 @@ def professional_dashboard(request):
             required_skills=required_skills,
             client=request.user
         )
+        # Creamos el proyecto
         project = Project.objects.create(
             job=job,
             total=500.00,
@@ -33,38 +35,28 @@ def professional_dashboard(request):
             client=request.user,
             skills_used=required_skills
         )
-        Milestone.objects.create(project=project, title="Diagnóstico y Materiales", description="Revisión inicial.")
-        Milestone.objects.create(project=project, title="Ejecución del trabajo", description="Instalación.")
+        # Creamos 2 hitos de $250 c/u (Simulando lo que haría la IA)
+        Milestone.objects.create(project=project, title="Anticipo / Materiales", amount=250.00)
+        Milestone.objects.create(project=project, title="Entrega Final", amount=250.00)
         
         return redirect('dashboard')
 
-    # 1. Proyectos activos (Mis trabajos)
     projects = Project.objects.filter(professional=request.user).order_by('-created_at')
-    
-    # 2. Todos los trabajos abiertos (para el Feed)
-    all_jobs = JobRequest.objects.filter(status='OPEN').order_by('-created_at')
-    
-    # 3. Lógica de Recomendación Inteligente (Matching)
     profile, _ = ProfessionalProfile.objects.get_or_create(user=request.user)
     my_skills = extract_skills(profile.skills)
     
+    # Matching
     recommended_jobs = []
-    for job in all_jobs:
+    for job in JobRequest.objects.filter(status='OPEN'):
         req_skills = extract_skills(job.required_skills)
         overlap = set(my_skills).intersection(set(req_skills))
         if overlap:
-            score = int((len(overlap) / len(req_skills)) * 100)
-            job.match_score = score
+            job.match_score = int((len(overlap) / len(req_skills)) * 100)
             recommended_jobs.append(job)
-    
-    # Ordenar por mayor coincidencia
     recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
 
     return render(request, 'workspace/dashboard.html', {
-        'projects': projects,
-        'profile': profile,
-        'recommended_jobs': recommended_jobs,
-        'all_jobs': all_jobs,
+        'projects': projects, 'profile': profile, 'recommended_jobs': recommended_jobs
     })
 
 def complete_milestone(request, milestone_id):
@@ -73,12 +65,14 @@ def complete_milestone(request, milestone_id):
     milestone.save()
     return redirect('dashboard')
 
-def client_payment_portal(request, project_id):
-    project = get_object_or_404(Project, id=project_id)
+def client_payment_portal(request, milestone_id):
+    milestone = get_object_or_404(Milestone, id=milestone_id)
     qr_image_base64 = None
-    if project.status == 'PENDING':
+    
+    if milestone.status == 'PENDING':
         try:
-            mock_qr_string = f"https://api.pey.mx/pay/ORD-{project.id}"
+            # Referencia única para este hito
+            mock_qr_string = f"https://api.pey.mx/pay/MIL-{milestone.id}"
             qr = qrcode.QRCode(version=1, box_size=10, border=5)
             qr.add_data(mock_qr_string)
             qr.make(fit=True)
@@ -89,4 +83,4 @@ def client_payment_portal(request, project_id):
         except Exception as e:
             print(f"Error generando QR: {e}")
 
-    return render(request, 'workspace/payment_portal.html', {'project': project, 'qr_image': qr_image_base64})
+    return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
