@@ -1,45 +1,89 @@
 ﻿{% extends 'base.html' %}
 {% block content %}
+<!-- Importar Leaflet CSS y JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <div class="row justify-content-center mt-3">
-    <div class="col-md-10">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h3 class="fw-bold text-dark">Encuentra tu próximo proyecto</h3>
-            <span class="text-muted"><i class="bi bi-briefcase"></i> {{ jobs|length }} oportunidades abiertas</span>
+    <div class="col-md-12">
+        
+        <!-- MAPA DE RADAR (Estilo Uber/Didi) -->
+        <div class="card border-0 shadow-sm mb-4" style="height: 400px;">
+            <div id="map" style="width: 100%; height: 100%; border-radius: 12px; z-index: 0;"></div>
         </div>
 
-        <!-- Barra de búsqueda (Visual) -->
-        <div class="input-group mb-4 shadow-sm rounded-pill overflow-hidden">
-            <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
-            <input type="text" class="form-control border-0 shadow-none" placeholder="Buscar por especialidad (Ej. Electricista, Plomero)">
-            <button class="btn btn-primary px-4 fw-bold" type="button">Buscar</button>
-        </div>
-
-        {% for job in jobs %}
-        <div class="card border-0 shadow-sm mb-3">
-            <div class="card-body p-4">
-                <div class="d-flex justify-content-between align-items-start">
+        <div class="card border-0 shadow-sm mb-4 bg-primary bg-opacity-10">
+            <div class="card-body p-3 d-flex flex-column flex-md-row align-items-center justify-content-between">
+                <div class="d-flex align-items-center mb-3 mb-md-0">
+                    <i class="bi bi-radar text-primary fs-3 me-3"></i>
                     <div>
-                        <h5 class="card-title fw-bold text-primary mb-1">{{ job.title }}</h5>
-                        <p class="text-muted small mb-2"><i class="bi bi-clock"></i> Publicado recientemente</p>
+                        <h5 class="mb-0 fw-bold text-primary">Radar de Oportunidades</h5>
+                        <p class="mb-0 text-muted small">Mostrando trabajos a la redonda</p>
                     </div>
-                    <span class="badge bg-light text-dark border"><i class="bi bi-cash-stack text-success"></i> Presupuesto: ${{ job.budget }}</span>
                 </div>
-                <p class="card-text text-secondary mt-3 mb-4">{{ job.description }}</p>
-                <div class="d-flex justify-content-between align-items-center">
-                    <div>
-                        <span class="badge bg-light text-secondary border me-1">Oficios</span>
-                        <span class="badge bg-light text-secondary border">Verificado</span>
-                    </div>
-                    <a href="/market/job/{{ job.id }}/" class="btn btn-outline-primary fw-bold rounded-pill px-4">Ver Detalles y Postularse</a>
-                </div>
+                <form method="GET" class="d-flex w-100 w-md-auto">
+                    <select name="location" class="form-select me-2 border-primary shadow-sm">
+                        <option value="">Todas las zonas</option>
+                        <option value="CDMX" {% if location_query == 'CDMX' %}selected{% endif %}>Ciudad de México</option>
+                        <option value="Edomex" {% if location_query == 'Edomex' %}selected{% endif %}>Estado de México</option>
+                        <option value="Guadalajara" {% if location_query == 'Guadalajara' %}selected{% endif %}>Guadalajara</option>
+                        <option value="Monterrey" {% if location_query == 'Monterrey' %}selected{% endif %}>Monterrey</option>
+                    </select>
+                    <button class="btn btn-primary fw-bold px-4 rounded-pill" type="submit">Escanear Zona</button>
+                </form>
             </div>
         </div>
-        {% empty %}
-        <div class="text-center py-5">
-            <i class="bi bi-inbox text-muted" style="font-size: 4rem;"></i>
-            <h4 class="mt-3 text-muted">No hay trabajos disponibles.</h4>
+
+        <h3 class="fw-bold text-dark mb-4">Ofertas Cercanas</h3>
+        <div class="row">
+            {% for job in jobs %}
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="card-title fw-bold text-primary mb-1">{{ job.title }}</h5>
+                            <span class="badge bg-light text-dark border">${{ job.budget }}</span>
+                        </div>
+                        <p class="text-muted small mb-3"><i class="bi bi-geo-alt-fill text-danger"></i> {{ job.location }} • Publicado por {{ job.client.username }}</p>
+                        <p class="card-text text-secondary mb-4">{{ job.description }}</p>
+                        <a href="/market/job/{{ job.id }}/" class="btn btn-outline-primary w-100 fw-bold rounded-pill">Postularse</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4">
+                <h5 class="text-muted">No hay trabajos en esta zona.</h5>
+            </div>
+            {% endfor %}
         </div>
-        {% endfor %}
     </div>
 </div>
+
+<script>
+    // Inicializar mapa centrado en México
+    var map = L.map('map').setView([23.6345, -102.5528], 5);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    // Coordenadas simuladas para las zonas
+    var locations = {
+        'CDMX': [19.4326, -99.1332],
+        'Edomex': [19.2850, -99.6500],
+        'Guadalajara': [20.6597, -103.3496],
+        'Monterrey': [25.6866, -100.3161]
+    };
+
+    // Iterar sobre los trabajos para poner pines
+    {% for job in jobs %}
+        var jobLatLng = locations["{{ job.location }}"] || locations['CDMX'];
+        // Añadir un pequeño offset aleatorio para que no se encimen
+        jobLatLng[0] += (Math.random() - 0.5) * 0.1;
+        jobLatLng[1] += (Math.random() - 0.5) * 0.1;
+
+        var marker = L.marker(jobLatLng).addTo(map);
+        marker.bindPopup("<b>{{ job.title }}</b><br>${{ job.budget }} MXN<br><a href='/market/job/{{ job.id }}/'>Ver Detalle</a>");
+    {% endfor %}
+</script>
 {% endblock %}
