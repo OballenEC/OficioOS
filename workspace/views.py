@@ -12,7 +12,7 @@ import base64
 from io import BytesIO
 import json
 
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/users/login/')
 def professional_dashboard(request):
     if request.method == 'POST':
         raw_text = request.POST.get('raw_text')
@@ -57,7 +57,7 @@ def professional_dashboard(request):
             recommended_jobs.append(job)
     recommended_jobs.sort(key=lambda x: x.match_score, reverse=True)
 
-    # CatÃƒÆ’Ã‚Â¡logo para el formulario
+    # CatÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡logo para el formulario
     categories = TradeCategory.objects.all()
     specialties_json = {}
     for cat in categories:
@@ -106,24 +106,24 @@ def client_payment_portal(request, milestone_id):
         except Exception as e:
             print(f"Error: {e}")
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/users/login/')
 def client_dashboard(request):
     # Obtenemos los trabajos publicados por este cliente (usuario logueado)
     jobs = JobRequest.objects.filter(client=request.user).order_by('-created_at')
     return render(request, 'workspace/client_dashboard.html', {'jobs': jobs})
-@login_required(login_url='/admin/login/')
+@login_required(login_url='/users/login/')
 def project_detail(request, project_id):
     project = get_object_or_404(Project, id=project_id)
     
     if request.method == 'POST':
-        # Si se envía un mensaje de chat
+        # Si se envÃ­a un mensaje de chat
         if 'message_content' in request.POST:
             content = request.POST.get('message_content')
             if content:
                 ProjectMessage.objects.create(project=project, sender=request.user, content=content)
             return redirect('project_detail', project_id=project.id)
             
-        # Si se envía una recomendación
+        # Si se envÃ­a una recomendaciÃ³n
         if 'recommendation_comment' in request.POST:
             comment = request.POST.get('recommendation_comment')
             rating = request.POST.get('recommendation_rating', 5)

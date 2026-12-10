@@ -11,19 +11,21 @@
                             {{ profile.user.username|first|upper }}
                         </div>
                         <h4 class="fw-bold mb-1">{{ profile.user.username }}</h4>
-                        <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger"></i> {{ profile.location }} | <strong>{{ profile.experience_years }} aÃ±os exp.</strong></p>
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-geo-alt-fill text-danger"></i> {{ profile.location }} 
+                            <span class="mx-1">|</span> 
+                            {{ profile.experience_years }} años exp.
+                        </p>
                         <div class="mb-3">
-                            <span class="text-warning fs-5">â˜… {{ profile.rating }}</span>
+                            <span class="text-warning fs-5">★</span> 
+                            <span class="fw-bold text-dark">{{ profile.rating }}</span>
                             <span class="text-muted small">/ 5.0</span>
                         </div>
                         <a href="/users/profile/edit/" class="btn btn-primary w-100 fw-bold rounded-pill mb-2"><i class="bi bi-pencil-square"></i> Editar mi Perfil</a>
-                        <a href="#" class="btn btn-dark w-100 fw-bold rounded-pill mb-2">Invitar a Trabajar</a>
-                        <div class="mt-4 border-top pt-3 text-start">
-                            <p class="small text-muted mb-1 fw-bold">Perfil al 100%</p>
-                            <div class="progress" style="height: 8px;">
-                                <div class="progress-bar bg-success" role="progressbar" style="width: 100%;" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
-                            </div>
-                        </div>
+                        
+                        {% if user != profile.user %}
+                            <a href="/users/invite/{{ profile.user.id }}/" class="btn btn-dark w-100 fw-bold rounded-pill mb-2">Invitar a Trabajar</a>
+                        {% endif %}
                     </div>
                     <div class="card-footer bg-white border-top p-3">
                         <div class="d-flex justify-content-between small text-muted mb-2">
@@ -43,14 +45,23 @@
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body p-4 p-md-5">
                         <h5 class="fw-bold mb-3">Acerca de</h5>
-                        <p class="text-secondary fs-6 mb-4">{{ profile.bio }}</p>
+                        <p class="text-secondary fs-6 mb-5">{{ profile.bio }}</p>
                         
                         <h5 class="fw-bold mb-3">Habilidades Principales</h5>
                         <div class="mb-5">
                             {% for skill in profile.skills.split %}
-                                <span class="badge bg-light text-primary border border-primary me-2 mb-2 px-3 py-2 rounded-pill">{{ skill }}</span>
+                                <span class="badge bg-light text-primary border border-primary me-2 mb-2 px-3 py-2 rounded-pill" style="font-size: 0.9rem;">{{ skill }}</span>
                             {% empty %}
                                 <span class="text-muted">Sin habilidades extra registradas.</span>
+                            {% endfor %}
+                        </div>
+
+                        <h5 class="fw-bold mb-3">Especialidades</h5>
+                        <div class="mb-5">
+                            {% for spec in profile.specialties.all %}
+                                <span class="badge bg-secondary text-white me-2 mb-2 px-3 py-2 rounded-pill" style="font-size: 0.9rem;">{{ spec.name }}</span>
+                            {% empty %}
+                                <span class="text-muted">Sin especialidades registradas.</span>
                             {% endfor %}
                         </div>
 
@@ -58,7 +69,7 @@
                         <div class="row mb-5">
                             {% for cred in credentials %}
                             <div class="col-md-6 mb-3">
-                                <div class="border rounded p-3">
+                                <div class="border rounded p-3 bg-light">
                                     <h6 class="fw-bold mb-1 text-dark">{{ cred.title }}</h6>
                                     <p class="small text-muted mb-0">{{ cred.institution }}</p>
                                 </div>
@@ -83,7 +94,7 @@
                                 </div>
                             </div>
                             {% empty %}
-                            <div class="col-12 text-muted small">AÃºn no hay proyectos completados.</div>
+                            <div class="col-12 text-muted small">Aún no hay proyectos completados.</div>
                             {% endfor %}
                         </div>
                     </div>
