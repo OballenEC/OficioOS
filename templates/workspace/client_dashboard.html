@@ -12,9 +12,9 @@
                 <p class="text-muted small mb-3">Cliente</p>
                 <hr>
                 <div class="d-grid gap-2">
-                    <a href="/workspace/client-dashboard/" class="btn btn-dark text-start rounded-pill btn-sm"><i class="bi bi-person-lines-fill me-2"></i> Mis Ofertas</a>
+                    <a href="/client-dashboard/" class="btn btn-dark text-start rounded-pill btn-sm"><i class="bi bi-person-lines-fill me-2"></i> Mis Ofertas</a>
                     <a href="/market/board/" class="btn btn-outline-secondary text-start rounded-pill btn-sm"><i class="bi bi-search me-2"></i> Buscar Talento</a>
-                    <a href="/workspace/inbox/" class="btn btn-outline-secondary text-start rounded-pill btn-sm"><i class="bi bi-chat me-2"></i> Mensajes</a>
+                    <a href="/inbox/" class="btn btn-outline-secondary text-start rounded-pill btn-sm"><i class="bi bi-chat me-2"></i> Mensajes</a>
                 </div>
             </div>
         </div>
@@ -40,7 +40,10 @@
                         <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-danger"></i> {{ job.location }} | Presupuesto: ${{ job.budget }}</p>
                     </div>
                     <div>
-                        <a href="/market/job/{{ job.id }}/edit/" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-pencil"></i> Editar</a>
+                        <a href="/market/job/{{ job.id }}/edit/" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-pencil"></i> Editar Oferta</a>
+                        {% if job.status != 'OPEN' %}
+                            <a href="/project/{{ job.project.id }}/" class="btn btn-sm btn-success rounded-pill ms-2"><i class="bi bi-kanban"></i> Ver Proyecto Activo</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -86,10 +89,12 @@
                                         <small class="text-muted">Tiempo: {{ proposal.estimated_time }}</small>
                                     </div>
                                     <div>
-                                        {% if proposal.status == 'PENDING' %}
+                                        {% if proposal.status == 'PENDING' and job.status == 'OPEN' %}
                                             <a href="/market/accept/{{ proposal.id }}/" class="btn btn-success fw-bold rounded-pill px-3">Contratar</a>
-                                        {% else %}
+                                        {% elif proposal.status == 'ACCEPTED' %}
                                             <span class="badge bg-success">Contratado</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Oferta Cerrada</span>
                                         {% endif %}
                                     </div>
                                 </div>
