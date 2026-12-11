@@ -44,3 +44,6 @@ Si estás leyendo esto en un nuevo chat, el objetivo es escalar OficioOS a un pr
 
 ---
 *Desarrollado con pasión por Oscar Ballen. Ayudando a formalizar el trabajo en México.*
+---
+© 2026 Oscar Ballen. Todos los derechos reservados.
+Este proyecto está licenciado bajo la Licencia Apache 2.0. Consulta el archivo LICENSE para más detalles.
