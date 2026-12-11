@@ -195,12 +195,13 @@
 
 <!-- Script para el Modal de IA -->
 <script>
+    // Convertir el JSON de Django a un objeto JS seguro
     const specialtiesData = {{ specialties_json|safe }};
     const categorySelect = document.getElementById('categorySelect');
     const specialtySelect = document.getElementById('specialtySelect');
 
-    categorySelect.addEventListener('change', function() {
-        const catId = this.value;
+    // Función para llenar las especialidades
+    function updateSpecialties(catId) {
         specialtySelect.innerHTML = '<option value="">Selecciona especialidad...</option>';
         if (catId && specialtiesData[catId]) {
             specialtiesData[catId].forEach(spec => {
@@ -209,13 +210,29 @@
                 option.textContent = spec.name;
                 specialtySelect.appendChild(option);
             });
+            // Auto-seleccionar la primera opción para evitar errores si el usuario se le olvida
+            if (specialtySelect.options.length > 1) {
+                specialtySelect.selectedIndex = 1; 
+            }
         }
+    }
+
+    // Escuchar cambios en la categoría
+    categorySelect.addEventListener('change', function() {
+        updateSpecialties(this.value);
     });
 
+    // Si ya hay una categoría seleccionada al cargar la página (por un error previo)
+    if (categorySelect.value) {
+        updateSpecialties(categorySelect.value);
+    }
+
+    // Efecto visual de carga al enviar
     document.getElementById('aiForm').addEventListener('submit', function(e) {
         const btn = document.getElementById('btnGenerate');
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Analizando...';
         btn.disabled = true;
     });
 </script>
+{% endblock %}
 {% endblock %}

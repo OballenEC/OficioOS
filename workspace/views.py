@@ -22,7 +22,7 @@ def professional_dashboard(request):
         specialty_id = request.POST.get('specialty')
         
         category = TradeCategory.objects.get(id=category_id) if category_id else None
-        specialty = TradeSpecialty.objects.get(id=specialty_id) if specialty_id else None
+        specialty = TradeSpecialty.objects.get(id=specialty_id) if specialty_id else category.specialties.first() if category else None
         
         job = JobRequest.objects.create(
             title=f"Servicio de {specialty.name if specialty else 'Oficio'}" if specialty else f"Servicio para {client_name}",
@@ -35,7 +35,7 @@ def professional_dashboard(request):
             client=request.user
         )
         project = Project.objects.create(
-            job=job, total=500.00, status='PENDING', professional=request.user, client=request.user, skills_used=required_skills
+            job=job, total=500.00, status='PENDING', professional=request.user, client=request.user
         )
         Milestone.objects.create(project=project, title="Anticipo / Materiales", amount=250.00)
         Milestone.objects.create(project=project, title="Entrega Final", amount=250.00)
