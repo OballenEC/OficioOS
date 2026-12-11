@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center mt-5 mb-5">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="card-header bg-primary text-white border-0 p-4 text-center" style="border-radius: 20px 20px 0 0;">
+                <h2 class="mb-0 fw-bold">Propuesta de Servicio</h2>
+                <p class="mb-0 text-white-50">Enviada por {{ proposal.professional.username }}</p>
+            </div>
+            <div class="card-body p-5">
+                <h5 class="fw-bold text-muted mb-1">Proyecto:</h5>
+                <h3 class="fw-bold mb-4">{{ proposal.job.title }}</h3>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-muted">Precio Acordado</h6>
+                        <h2 class="text-success fw-bold">${{ proposal.price }} MXN</h2>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-muted">Tiempo Estimado</h6>
+                        <h2 class="fw-bold">{{ proposal.estimated_time }}</h2>
+                    </div>
+                </div>
+
+                <hr>
+                <h5 class="fw-bold mb-3">Carta de Presentaci&oacute;n</h5>
+                <p class="text-secondary fs-5 mb-4">"{{ proposal.cover_letter }}"</p>
+
+                {% if proposal.attached_portfolio.exists %}
+                <h5 class="fw-bold mb-3">Portafolio Adjunto</h5>
+                <ul>
+                    {% for item in proposal.attached_portfolio.all %}
+                        <li>{{ item.title }}: {{ item.description }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                <div class="text-center mt-5 pt-4 border-top">
+                    {% if request.user == proposal.job.client %}
+                        <p class="text-muted mb-3">Eres el due&ntilde;o de este proyecto. Puedes aceptar la propuesta desde tu panel.</p>
+                        <a href="/market/accept/{{ proposal.id }}/" class="btn btn-success btn-lg w-100 fw-bold rounded-pill shadow">Aceptar Propuesta y Generar Contrato</a>
+                    {% else %}
+                        <div class="alert alert-info">Esta es una vista de solo lectura. Inicia sesi&oacute;n como el cliente para aceptar.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
