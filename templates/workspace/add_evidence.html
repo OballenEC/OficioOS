@@ -3,29 +3,29 @@
 <div class="row justify-content-center mt-5">
     <div class="col-md-6">
         <div class="card border-0 shadow-lg" style="border-radius: 20px;">
-            <div class="card-header bg-dark text-white border-0 py-3" style="border-radius: 20px 20px 0 0;">
-                <h4 class="mb-0 fw-bold">Documentar Avance del Hito</h4>
+            <div class="card-header bg-dark text-white border-0 py-3 d-flex justify-content-between align-items-center" style="border-radius: 20px 20px 0 0;">
+                <h4 class="mb-0 fw-bold">Documentar Avance</h4>
+                <button onclick="history.back()" class="btn btn-sm btn-outline-light rounded-pill"><i class="bi bi-arrow-left"></i> Regresar</button>
             </div>
             <div class="card-body p-4">
                 <h5 class="text-primary mb-3">{{ milestone.title }}</h5>
-                <p class="text-muted small mb-4">Sube una nota o fotografía como evidencia del trabajo. Esto genera confianza en el cliente y habilita el cobro.</p>
+                <p class="text-muted small mb-4">Sube una nota o fotograf&iacute;a como evidencia del trabajo. Esto genera confianza en el cliente y habilita el cobro.</p>
                 
                 <form method="POST" enctype="multipart/form-data">
                     {% csrf_token %}
                     <div class="mb-4">
                         <label class="form-label fw-bold">Notas del Avance</label>
-                        <textarea name="evidence_notes" class="form-control bg-light" rows="3" placeholder="Ej. Se reemplazó el cableado y se probó el tablero..." required></textarea>
+                        <textarea name="evidence_notes" class="form-control bg-light" rows="3" placeholder="Ej. Se reemplaz&oacute; el cableado y se prob&oacute; el tablero..." required></textarea>
                     </div>
                     
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Fotografía de Evidencia</label>
+                        <label class="form-label fw-bold">Fotograf&iacute;a de Evidencia</label>
                         <input type="file" name="evidence_image" class="form-control bg-light" accept="image/*" required>
-                        <div class="form-text small">Sube una foto real de tu trabajo.</div>
                     </div>
 
                     <div class="d-flex justify-content-between">
                         <a href="/workspace/dashboard/" class="btn btn-outline-secondary rounded-pill px-4">Cancelar</a>
-                        <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 shadow">Subir Evidencia y Completar</button>
+                        <button type="submit" class="btn btn-success fw-bold rounded-pill px-4 shadow">Subir y Completar</button>
                     </div>
                 </form>
             </div>

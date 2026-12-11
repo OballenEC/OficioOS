@@ -148,10 +148,14 @@ def messages_inbox(request):
 def project_ai_guide(request, project_id):
     project = get_object_or_404(Project, id=project_id)
     ai_guide = {
-        "fase_1": "Preparación y Materiales: Verificar el área de trabajo y comprar insumos faltantes.",
-        "fase_2": "Ejecución Técnica: Realizar el trabajo principal asegurando la protección del mobiliario.",
-        "fase_3": "Pruebas y Entrega: Validar funcionamiento con el cliente y limpiar el área.",
-        "riesgos": ["Falta de material en ferretería local", "Retrasos por clima o tráfico", "Cambios de última hora del cliente"],
-        "consejo": "Toma fotografías del 'Antes' y 'Después' para subirlas como evidencia al sistema."
+        "fase_1": "PreparaciÃ³n y Materiales: Verificar el Ã¡rea de trabajo y comprar insumos faltantes.",
+        "fase_2": "EjecuciÃ³n TÃ©cnica: Realizar el trabajo principal asegurando la protecciÃ³n del mobiliario.",
+        "fase_3": "Pruebas y Entrega: Validar funcionamiento con el cliente y limpiar el Ã¡rea.",
+        "riesgos": ["Falta de material en ferreterÃ­a local", "Retrasos por clima o trÃ¡fico", "Cambios de Ãºltima hora del cliente"],
+        "consejo": "Toma fotografÃ­as del 'Antes' y 'DespuÃ©s' para subirlas como evidencia al sistema."
     }
     return render(request, 'workspace/ai_guide.html', {'project': project, 'guide': ai_guide})
+def landing_page(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    return render(request, 'landing.html')

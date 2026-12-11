@@ -74,7 +74,11 @@
                         </p>
                         <p class="card-text text-secondary mb-4">{{ data.job.description }}</p>
                         <div class="d-flex justify-content-between align-items-center mt-3 pt-3 border-top">
-                            <div><span class="badge bg-light text-dark border"><i class="bi bi-tools"></i> {{ data.job.specialty.name|default:"General" }}</span></div>
+                            <div><div class="mb-3">
+                                    {% for skill in data.job.required_skills.split|slice:":3" %}
+                                        <span class="badge bg-light text-dark border"><i class="bi bi-tools"></i> {{ skill }}</span>
+                                    {% endfor %}
+                                </div></div>
                             <a href="/market/job/{{ data.job.id }}/" class="btn btn-outline-primary fw-bold rounded-pill px-4">Postularse</a>
                         </div>
                     </div>
