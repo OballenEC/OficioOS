@@ -78,14 +78,14 @@ def job_detail(request, job_id):
     proposals = job.proposals.all()
     
     if request.method == 'POST':
-        # ValidaciÃƒÂ³n 1: Proyecto abierto
+        # ValidaciÃƒÆ’Ã‚Â³n 1: Proyecto abierto
         if job.status != 'OPEN':
-            messages.error(request, "Este proyecto ya no estÃƒÂ¡ disponible.")
+            messages.error(request, "Este proyecto ya no estÃƒÆ’Ã‚Â¡ disponible.")
             return redirect('job_detail', job_id=job.id)
             
         user = request.user if request.user.is_authenticated else User.objects.first()
         
-        # ValidaciÃƒÂ³n 2: Anti-spam
+        # ValidaciÃƒÆ’Ã‚Â³n 2: Anti-spam
         if Proposal.objects.filter(job=job, professional=user).exists():
             messages.warning(request, "Ya te has postulado a este proyecto anteriormente.")
             return redirect('job_detail', job_id=job.id)
@@ -102,7 +102,7 @@ def job_detail(request, job_id):
             proposal.attached_portfolio.set(request.POST.getlist('portfolio'))
         if 'credentials' in request.POST:
             proposal.attached_credentials.set(request.POST.getlist('credentials'))
-        messages.success(request, "Ã‚Â¡Propuesta enviada con ÃƒÂ©xito!")
+        messages.success(request, "Ãƒâ€šÃ‚Â¡Propuesta enviada con ÃƒÆ’Ã‚Â©xito!")
         return redirect('job_detail', job_id=job.id)
 
     return render(request, 'marketplace/job_detail.html', {'job': job, 'proposals': proposals})
@@ -110,12 +110,12 @@ def job_detail(request, job_id):
 def accept_proposal(request, proposal_id):
     proposal = get_object_or_404(Proposal, id=proposal_id)
     
-    # Validar que el usuario sea el cliente dueño del trabajo
+    # Validar que el usuario sea el cliente dueÃ±o del trabajo
     if request.user != proposal.job.client:
         messages.error(request, "No tienes permiso para aceptar esta propuesta.")
         return redirect('dashboard')
 
-    # Transacción atómica para evitar contratos duplicados
+    # TransacciÃ³n atÃ³mica para evitar contratos duplicados
     with transaction.atomic():
         # Bloquear la fila para evitar condiciones de carrera
         proposal = Proposal.objects.select_for_update().get(id=proposal_id)
@@ -154,11 +154,15 @@ def accept_proposal(request, proposal_id):
         # Generar el enlace compartible (si no existe)
         ProposalShareLink.objects.get_or_create(proposal=proposal)
 
-    messages.success(request, "¡Propuesta aceptada y contrato generado con éxito!")
+    messages.success(request, "Â¡Propuesta aceptada y contrato generado con Ã©xito!")
     return redirect('project_detail', project_id=project.id)
 
 def view_shared_proposal(request, token):
-    share_link = get_object_or_404(ProposalShareLink, token=token, is_active=True)
+    share_link = get_object_or_404(ProposalShareLink, token=token)
+    
+    if not share_link.is_valid:
+        return render(request, 'marketplace/proposal_expired.html') # Necesitamos crear esta plantilla
+
     proposal = share_link.proposal
     return render(request, 'marketplace/proposal_public.html', {'proposal': proposal})
 

@@ -1,6 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import User
+from django.utils import timezone
+from datetime import timedelta
 import uuid
+import secrets
 
 class TradeCategory(models.Model):
     name = models.CharField(max_length=100)
@@ -44,13 +47,18 @@ class ProposalShareLink(models.Model):
     token = models.CharField(max_length=64, unique=True, editable=False)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
 
     def save(self, *args, **kwargs):
         if not self.token:
-            import secrets
-            # En producción se debe hashear, para el Hackatón usamos el token directo para facilitar la demo
             self.token = secrets.token_urlsafe(32)[:32]
+        if not self.expires_at:
+            self.expires_at = timezone.now() + timedelta(days=7) # Expira en 7 días
         super().save(*args, **kwargs)
+
+    @property
+    def is_valid(self):
+        return self.is_active and (self.expires_at is None or self.expires_at > timezone.now())
 
 class Contract(models.Model):
     proposal = models.OneToOneField(Proposal, on_delete=models.PROTECT, related_name='contract')
@@ -58,5 +66,11 @@ class Contract(models.Model):
     professional = models.ForeignKey(User, on_delete=models.CASCADE, related_name='contracts_as_pro')
     agreed_price = models.DecimalField(max_digits=10, decimal_places=2)
     accepted_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        # BLINDAJE: Un proposal solo puede tener un contrato
+        constraints = [
+            models.UniqueConstraint(fields=['proposal'], name='unique_proposal_contract')
+        ]
     
     def __str__(self): return f"Contrato: {self.proposal.job.title}"
