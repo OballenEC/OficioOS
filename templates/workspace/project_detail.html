@@ -10,7 +10,7 @@
                     <p class="mb-0 text-white-50"><i class="bi bi-person"></i> {{ project.client.username }} | <i class="bi bi-geo-alt"></i> {{ project.job.location }} | Total: ${{ project.total }}</p>
                 </div>
                 <div class="text-end mt-3 mt-md-0">
-                    <a href="/workspace/dashboard/" class="btn btn-outline-light rounded-pill px-4"><i class="bi bi-arrow-left"></i> Volver al Panel</a>
+                    <a href="/dashboard/" class="btn btn-outline-light rounded-pill px-4"><i class="bi bi-arrow-left"></i> Volver al Panel</a>
                 </div>
             </div>
         </div>
@@ -54,9 +54,9 @@
                                 </div>
                                 <div class="d-flex gap-2">
                                     {% if not milestone.is_completed %}
-                                        <a href="/workspace/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-primary rounded-pill px-3">Subir Evidencia</a>
+                                        <a href="/milestone/{{ milestone.id }}/complete/" class="btn btn-sm btn-outline-primary rounded-pill px-3">Subir Evidencia</a>
                                     {% elif milestone.status != 'PAID' %}
-                                        <a href="/workspace/pay/milestone/{{ milestone.id }}/" class="btn btn-sm btn-success fw-bold rounded-pill px-3 shadow-sm">Cobrar CoDi</a>
+                                        <a href="/pay/milestone/{{ milestone.id }}/" class="btn btn-sm btn-success fw-bold rounded-pill px-3 shadow-sm">Cobrar CoDi</a>
                                     {% endif %}
                                 </div>
                             </div>

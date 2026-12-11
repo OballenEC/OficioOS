@@ -53,8 +53,8 @@
             
             <div class="d-grid gap-2">
                 {% if user.is_authenticated %}
-                    <a href="/workspace/dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-speedometer2 text-primary me-2"></i> Panel Profesional</a>
-                    <a href="/workspace/client-dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-briefcase text-success me-2"></i> Panel Cliente</a>
+                    <a href="/dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-speedometer2 text-primary me-2"></i> Panel Profesional</a>
+                    <a href="/client-dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-briefcase text-success me-2"></i> Panel Cliente</a>
                     <a href="/market/board/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-geo-alt text-danger me-2"></i> Radar GeogrÃ¡fico</a>
                     <a href="/users/talent/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-people text-info me-2"></i> Buscar Talento</a>
                     <a href="/users/profile/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-person-badge text-warning me-2"></i> Mi Perfil PÃÂºblico</a>
@@ -74,11 +74,11 @@
                 <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#globalMenu" data-bs-backdrop="false" data-bs-scroll="true">
                     <i class="bi bi-list fs-4"></i>
                 </button>
-                <a class="navbar-brand" href="/workspace/dashboard/">OficioOS</a>
+                <a class="navbar-brand" href="/dashboard/">OficioOS</a>
             </div>
             
             <div class="ms-auto d-flex align-items-center gap-2">
-                <a href="/workspace/inbox/" class="btn btn-outline-light btn-sm rounded-pill px-3 d-none d-md-block"><i class="bi bi-chat"></i> Mensajes</a>
+                <a href="/inbox/" class="btn btn-outline-light btn-sm rounded-pill px-3 d-none d-md-block"><i class="bi bi-chat"></i> Mensajes</a>
                 {% if user.is_authenticated %}
                     <div class="dropdown">
                         <button class="btn btn-primary btn-sm rounded-pill px-3 fw-bold dropdown-toggle" type="button" data-bs-toggle="dropdown">
@@ -113,7 +113,7 @@
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
         <div class="offcanvas-body p-3 bg-light">
-            <a href="/workspace/inbox/" class="btn btn-outline-primary w-100 mb-3 rounded-pill fw-bold">Ver Bandeja Completa</a>
+            <a href="/inbox/" class="btn btn-outline-primary w-100 mb-3 rounded-pill fw-bold">Ver Bandeja Completa</a>
             <div class="list-group">
                 <!-- AquÃÂ­ se listarÃÂ­an los proyectos, pero para no sobrecargar la vista base, solo mostramos un acceso rÃ¡pido -->
                 <p class="text-muted small text-center mt-3">Tus mensajes aparecen aquÃÂ­. Entra al Timeline de un proyecto para chatear.</p>
