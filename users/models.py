@@ -7,6 +7,7 @@ class ProfessionalProfile(models.Model):
     bio = models.TextField(blank=True)
     location = models.CharField(max_length=255, blank=True)
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=5.00)
+    is_verified = models.BooleanField(default=False, help_text='Identidad y antecedentes verificados')
     experience_years = models.PositiveIntegerField(default=0)
     skills = models.TextField(blank=True)
     specialties = models.ManyToManyField(TradeSpecialty, blank=True, related_name='professionals')
@@ -26,6 +27,7 @@ class ClientProfile(models.Model):
     bio = models.TextField(blank=True)
     location = models.CharField(max_length=255, blank=True)
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=5.00)
+    is_verified = models.BooleanField(default=False, help_text='Identidad y antecedentes verificados')
     
     def __str__(self): return f"Cliente: {self.user.username}"
 
