@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block content %}
 <div class="row mt-4">
-    <!-- Menú Lateral (Cliente) -->
+    <!-- Menú Lateral -->
     <div class="col-md-2 d-none d-md-block">
         <div class="card border-0 shadow-sm sticky-top" style="top: 100px; border-radius: 16px;">
             <div class="card-body p-3 text-center">
@@ -24,10 +24,10 @@
     <div class="col-md-10">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
-                <h3 class="fw-bold mb-0">Panel de Reclutamiento</h3>
-                <p class="text-muted">Revisa propuestas y contrata al mejor profesional.</p>
+                <h3 class="fw-bold mb-0">Reclutamiento</h3>
+                <p class="text-muted">Revisa, filtra y contrata al mejor profesional.</p>
             </div>
-            <a href="/market/board/" class="btn btn-primary rounded-pill fw-bold shadow-sm"><i class="bi bi-plus-lg"></i> Publicar Nueva Oferta</a>
+            <a href="/market/board/" class="btn btn-primary rounded-pill fw-bold shadow-sm"><i class="bi bi-plus-lg"></i> Publicar Oferta</a>
         </div>
 
         {% for job in jobs %}
@@ -40,57 +40,57 @@
                         <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-danger"></i> {{ job.location }} | Presupuesto: ${{ job.budget }}</p>
                     </div>
                     <div>
-                        <a href="/market/job/{{ job.id }}/edit/" class="btn btn-sm btn-outline-secondary rounded-pill"><i class="bi bi-pencil"></i> Editar Oferta</a>
                         {% if job.status != 'OPEN' %}
-                            <a href="/project/{{ job.project.id }}/" class="btn btn-sm btn-success rounded-pill ms-2"><i class="bi bi-kanban"></i> Ver Proyecto Activo</a>
+                            <a href="/project/{{ job.project.id }}/" class="btn btn-sm btn-success rounded-pill"><i class="bi bi-kanban"></i> Ir al Proyecto</a>
                         {% endif %}
                     </div>
                 </div>
             </div>
             
             <div class="card-body p-4 bg-light">
-                <h5 class="fw-bold mb-4"><i class="bi bi-people-fill text-primary"></i> Candidatos ({{ job.proposals.count }})</h5>
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary"></i> Candidatos ({{ job.proposals.count }})</h5>
+                    
+                    <!-- Filtro simple (JS) -->
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" id="filterPrice_{{ job.id }}" onchange="filterProposals('{{ job.id }}')">
+                            <option value="none">Ordenar por...</option>
+                            <option value="asc">Menor Precio</option>
+                            <option value="desc">Mayor Precio</option>
+                        </select>
+                    </div>
+                </div>
                 
-                <div class="row">
+                <div class="row" id="proposalsContainer_{{ job.id }}">
                     {% for proposal in job.proposals.all %}
-                    <div class="col-md-6 mb-4">
+                    <div class="col-md-6 mb-4 proposal-card" data-price="{{ proposal.price }}">
                         <div class="card h-100 border-0 shadow-sm">
                             <div class="card-body p-4">
                                 <!-- Perfil del Candidato -->
                                 <div class="d-flex align-items-center mb-3">
-                                    <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 60px; height: 60px; font-size: 24px;">
+                                    <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow-sm" style="width: 60px; height: 60px; font-size: 24px;">
                                         {{ proposal.professional.username|first|upper }}
                                     </div>
                                     <div>
                                         <h5 class="fw-bold mb-0">{{ proposal.professional.username }}</h5>
-                                        <a href="/users/profile/{{ proposal.professional.id }}/" class="small text-decoration-none">Ver Perfil Completo</a>
+                                        <div class="text-warning small"><i class="bi bi-star-fill"></i> {{ proposal.professional.profile.rating|default:"5.0" }} | <a href="/users/profile/{{ proposal.professional.id }}/" class="text-decoration-none">Ver Perfil</a></div>
                                     </div>
                                 </div>
 
                                 <!-- Cover Letter -->
                                 <div class="bg-light p-3 rounded mb-3 border">
-                                    <p class="small fst-italic mb-0">"{{ proposal.cover_letter|default:'Sin carta de presentación.' }}"</p>
+                                    <p class="small fst-italic mb-0 text-secondary">"{{ proposal.cover_letter|default:'Sin carta de presentación.' }}"</p>
                                 </div>
-
-                                <!-- Portafolio Adjunto -->
-                                {% if proposal.attached_portfolio.exists %}
-                                <div class="mb-3">
-                                    <strong class="small text-muted">Portafolio Adjunto:</strong><br>
-                                    {% for item in proposal.attached_portfolio.all %}
-                                        <span class="badge bg-secondary">{{ item.title }}</span>
-                                    {% endfor %}
-                                </div>
-                                {% endif %}
 
                                 <!-- Detalles Financieros -->
                                 <div class="d-flex justify-content-between align-items-center border-top pt-3">
                                     <div>
                                         <h4 class="text-success fw-bold mb-0">${{ proposal.price }}</h4>
-                                        <small class="text-muted">Tiempo: {{ proposal.estimated_time }}</small>
+                                        <small class="text-muted"><i class="bi bi-clock"></i> {{ proposal.estimated_time }}</small>
                                     </div>
                                     <div>
                                         {% if proposal.status == 'PENDING' and job.status == 'OPEN' %}
-                                            <a href="/market/accept/{{ proposal.id }}/" class="btn btn-success fw-bold rounded-pill px-3">Contratar</a>
+                                            <a href="/market/accept/{{ proposal.id }}/" class="btn btn-success fw-bold rounded-pill px-3 shadow-sm">Contratar</a>
                                         {% elif proposal.status == 'ACCEPTED' %}
                                             <span class="badge bg-success">Contratado</span>
                                         {% else %}
@@ -118,4 +118,24 @@
         {% endfor %}
     </div>
 </div>
+
+<!-- Script para filtrado -->
+<script>
+    function filterProposals(jobId) {
+        const container = document.getElementById(`proposalsContainer_${jobId}`);
+        const cards = Array.from(container.getElementsByClassName('proposal-card'));
+        const filterValue = document.getElementById(`filterPrice_${jobId}`).value;
+
+        if (filterValue === 'none') return;
+
+        cards.sort((a, b) => {
+            const priceA = parseFloat(a.getAttribute('data-price'));
+            const priceB = parseFloat(b.getAttribute('data-price'));
+            return filterValue === 'asc' ? priceA - priceB : priceB - priceA;
+        });
+
+        container.innerHTML = '';
+        cards.forEach(card => container.appendChild(card));
+    }
+</script>
 {% endblock %}
