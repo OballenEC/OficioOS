@@ -14,7 +14,7 @@ def professional_profile(request, user_id=None):
         profile = ProfessionalProfile.objects.filter(user=request.user).first() or ProfessionalProfile.objects.first()
         if not profile:
             user, _ = User.objects.get_or_create(username='admin')
-            profile = ProfessionalProfile.objects.create(user=user, bio="Electricista certificado.", location="CDMX", rating=4.9, skills="Electricidad, PlomerÃ­a", experience_years=5)
+            profile = ProfessionalProfile.objects.create(user=user, bio="Electricista certificado.", location="CDMX", rating=4.9, skills="Electricidad, PlomerÃƒÂ­a", experience_years=5)
     
     completed_projects = Project.objects.filter(professional=profile.user, status='PAID')
     credentials = profile.credentials.all()
@@ -81,7 +81,7 @@ def invite_professional(request, user_id):
         from workspace.models import Milestone
         Milestone.objects.create(project=project, title="Inicio del trabajo", description="Acordado con el cliente.", amount=budget)
         
-        messages.success(request, f'InvitaciÃ³n enviada a {professional_user.username}. Revisa tu Timeline.')
+        messages.success(request, f'InvitaciÃƒÂ³n enviada a {professional_user.username}. Revisa tu Timeline.')
         return redirect('dashboard')
     return render(request, 'users/invite_professional.html', {'professional': professional_user})
 
@@ -139,3 +139,25 @@ def add_credential(request):
         profile = request.user.profile
         Credential.objects.create(professional=profile, title=title, institution=institution, status='VERIFIED', image=request.FILES.get('image'))
     return redirect('my_profile')
+from django.shortcuts import render, redirect
+from django.contrib.auth import login
+from .forms import UserRegistrationForm
+
+def register_view(request):
+    if request.method == 'POST':
+        form = UserRegistrationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            user_type = form.cleaned_data.get('user_type')
+            
+            # Crear el perfil correspondiente según el rol
+            if user_type == 'PROFESSIONAL':
+                ProfessionalProfile.objects.create(user=user, bio="Nuevo profesional en OficioOS.")
+            else:
+                ClientProfile.objects.create(user=user, company_name="Cliente Nuevo")
+                
+            login(request, user)
+            return redirect('dashboard')
+    else:
+        form = UserRegistrationForm()
+    return render(request, 'users/register.html', {'form': form})

@@ -1,31 +1,34 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: 80vh;">
-    <div class="col-md-8 text-center">
-        <h1 class="display-3 fw-bold mb-4">Bienvenido a <span class="text-primary">OficioOS</span></h1>
-        <p class="fs-4 text-muted mb-5">&iquest;Qu&eacute; necesitas hacer hoy?</p>
+<div class="row justify-content-center align-items-center" style="min-height: 85vh;">
+    <div class="col-md-10 text-center">
+        <h1 class="display-4 fw-bold mb-3">Bienvenido a <span class="text-primary">OficioOS</span></h1>
+        <p class="fs-4 text-muted mb-5">&iquest;C&oacute;mo quieres utilizar la plataforma?</p>
         
         <div class="row gap-4 justify-content-center">
             <div class="col-md-5">
-                <div class="card border-0 shadow-lg h-100 p-4" style="border-radius: 20px; transition: transform 0.3s;">
-                    <i class="bi bi-tools text-primary display-1 mb-3"></i>
-                    <h3 class="fw-bold">Soy Profesional</h3>
-                    <p class="text-muted">Encuentra trabajo, gestiona tus proyectos y cobra con CoDi.</p>
-                    <a href="/users/login/" class="btn btn-primary btn-lg w-100 rounded-pill fw-bold mt-auto">Buscar Trabajo</a>
-                </div>
+                <a href="/users/register/" class="text-decoration-none">
+                    <div class="card border-0 shadow-lg h-100 p-5" style="border-radius: 20px; transition: transform 0.3s; cursor: pointer;">
+                        <i class="bi bi-tools text-primary display-1 mb-3"></i>
+                        <h3 class="fw-bold text-dark">Quiero trabajar</h3>
+                        <p class="text-muted mb-0">Encuentra clientes y administra tus servicios.</p>
+                    </div>
+                </a>
             </div>
             <div class="col-md-5">
-                <div class="card border-0 shadow-lg h-100 p-4" style="border-radius: 20px; transition: transform 0.3s;">
-                    <i class="bi bi-briefcase text-success display-1 mb-3"></i>
-                    <h3 class="fw-bold">Soy Cliente</h3>
-                    <p class="text-muted">Publica tus necesidades y contrata al mejor talento verificado.</p>
-                    <a href="/users/login/" class="btn btn-success btn-lg w-100 rounded-pill fw-bold mt-auto">Contratar Talento</a>
-                </div>
+                <a href="/users/register/" class="text-decoration-none">
+                    <div class="card border-0 shadow-lg h-100 p-5" style="border-radius: 20px; transition: transform 0.3s; cursor: pointer;">
+                        <i class="bi bi-house-door text-success display-1 mb-3"></i>
+                        <h3 class="fw-bold text-dark">Quiero contratar</h3>
+                        <p class="text-muted mb-0">Encuentra profesionales para tus proyectos.</p>
+                    </div>
+                </a>
             </div>
         </div>
+        <p class="mt-5 text-muted small">Concepto de interfaz; no es una pantalla conectada al sistema.</p>
     </div>
 </div>
 <style>
-    .card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.15) !important; }
+    .card:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(0,0,0,0.15) !important; border: 1px solid #0d6efd !important; }
 </style>
 {% endblock %}

@@ -3,6 +3,7 @@ from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
+    path('register/', views.register_view, name='register'),
     path('portfolio/add/', views.add_portfolio_item, name='add_portfolio'),
     path('portfolio/delete/<int:item_id>/', views.delete_portfolio_item, name='delete_portfolio'),
     path('credential/add/', views.add_credential, name='add_credential'),
