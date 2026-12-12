@@ -5,11 +5,16 @@ from users.models import ProfessionalProfile, Recommendation
 from users.matching import extract_skills
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum
+from django.db.models import Sum, Q
 import qrcode
 import base64
 from io import BytesIO
 import json
+
+def landing_page(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    return render(request, 'landing.html')
 
 @login_required(login_url='/users/login/')
 def professional_dashboard(request):
@@ -34,7 +39,6 @@ def professional_dashboard(request):
             specialty=specialty,
             client=request.user
         )
-        # CORRECCIÓN: Eliminado skills_used
         project = Project.objects.create(
             job=job, total=500.00, status='PENDING', professional=request.user, client=request.user
         )
@@ -137,10 +141,7 @@ def client_payment_portal(request, milestone_id):
             print(f"Error generando QR: {e}")
 
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
-def landing_page(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard')
-    return render(request, 'landing.html')
+
 @login_required(login_url='/users/login/')
 def project_ai_guide(request, project_id):
     project = get_object_or_404(Project, id=project_id)
@@ -152,3 +153,8 @@ def project_ai_guide(request, project_id):
         "consejo": "Toma fotografías del 'Antes' y 'Después' para subirlas como evidencia al sistema."
     }
     return render(request, 'workspace/ai_guide.html', {'project': project, 'guide': ai_guide})
+
+@login_required(login_url='/users/login/')
+def messages_inbox(request):
+    projects = Project.objects.filter(Q(client=request.user) | Q(professional=request.user)).distinct().order_by('-created_at')
+    return render(request, 'workspace/inbox.html', {'projects': projects, 'total_messages': 0})
