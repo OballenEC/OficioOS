@@ -5,7 +5,7 @@ from users.models import ProfessionalProfile, Recommendation
 from users.matching import extract_skills
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum, Q
+from django.db.models import Sum, Q, Q
 import qrcode
 import base64
 from io import BytesIO
@@ -29,10 +29,58 @@ def professional_dashboard(request):
         category = TradeCategory.objects.get(id=category_id) if category_id else None
         specialty = TradeSpecialty.objects.get(id=specialty_id) if specialty_id else (category.specialties.first() if category else None)
         
+        # --- FASE 1: INTEGRACIÓN REAL CON DEEPSEEK ---
+        import os
+        import requests
+        import json
+        
+        api_key = os.getenv('DEEPSEEK_API_KEY', '')
+        dynamic_milestones = []
+        total_budget = 500.00 # Presupuesto base por defecto
+        
+        if api_key and raw_text:
+            prompt = f"""
+            Eres un experto en gestión de proyectos. El cliente dice: "{raw_text}"
+            Genera un desglose de hitos (entre 2 y 4) para este trabajo.
+            Devuelve SOLO un JSON con esta estructura:
+            {{
+                "milestones": [
+                    {{"title": "Nombre del hito", "description": "Qué se hará", "amount": 150.00}},
+                    {{"title": "Otro hito", "description": "Qué se hará", "amount": 350.00}}
+                ],
+                "total": 500.00
+            }}
+            No inventes precios exagerados, usa montos lógicos en pesos mexicanos.
+            """
+            try:
+                headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+                data = {
+                    "model": "deepseek-chat",
+                    "messages": [{"role": "user", "content": prompt}],
+                    "response_format": {"type": "json_object"},
+                    "temperature": 0.2
+                }
+                response = requests.post("https://api.deepseek.com/chat/completions", headers=headers, json=data, timeout=10)
+                if response.status_code == 200:
+                    result = json.loads(response.json()['choices'][0]['message']['content'])
+                    dynamic_milestones = result.get('milestones', [])
+                    total_budget = result.get('total', 500.00)
+                else:
+                    print("Error en API DeepSeek:", response.text)
+            except Exception as e:
+                print("Error llamando a DeepSeek:", e)
+
+        # Fallback si la IA falla
+        if not dynamic_milestones:
+            dynamic_milestones = [
+                {"title": "Anticipo / Materiales", "description": "Compra de insumos", "amount": total_budget/2},
+                {"title": "Entrega Final", "description": "Trabajo terminado", "amount": total_budget/2}
+            ]
+
         job = JobRequest.objects.create(
             title=f"Servicio de {specialty.name if specialty else 'Oficio'}" if specialty else f"Servicio para {client_name}",
             description=raw_text,
-            budget=500.00,
+            budget=total_budget,
             location=location,
             required_skills=required_skills,
             category=category,
@@ -40,10 +88,17 @@ def professional_dashboard(request):
             client=request.user
         )
         project = Project.objects.create(
-            job=job, total=500.00, status='PENDING', professional=request.user, client=request.user
+            job=job, total=total_budget, status='PENDING', professional=request.user, client=request.user
         )
-        Milestone.objects.create(project=project, title="Anticipo / Materiales", amount=250.00)
-        Milestone.objects.create(project=project, title="Entrega Final", amount=250.00)
+        
+        # Crear los hitos dinámicos generados por la IA
+        for m in dynamic_milestones:
+            Milestone.objects.create(
+                project=project, 
+                title=m.get('title', 'Hito'), 
+                description=m.get('description', ''),
+                amount=m.get('amount', 0.00)
+            )
         
         return redirect('dashboard')
 
@@ -157,4 +212,9 @@ def project_ai_guide(request, project_id):
 @login_required(login_url='/users/login/')
 def messages_inbox(request):
     projects = Project.objects.filter(Q(client=request.user) | Q(professional=request.user)).distinct().order_by('-created_at')
+    
+    # Obtener el último mensaje de cada proyecto para mostrarlo en la bandeja
+    for p in projects:
+        p.last_message = p.messages.order_by('-created_at').first()
+        
     return render(request, 'workspace/inbox.html', {'projects': projects, 'total_messages': 0})
