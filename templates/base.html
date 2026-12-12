@@ -112,11 +112,35 @@
             <h5 class="offcanvas-title fw-bold"><i class="bi bi-chat-dots"></i> Bandeja de Entrada</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
-        <div class="offcanvas-body p-3 bg-light">
-            <a href="/inbox/" class="btn btn-outline-primary w-100 mb-3 rounded-pill fw-bold">Ver Bandeja Completa</a>
-            <div class="list-group">
-                <!-- AquÃÂ­ se listarÃÂ­an los proyectos, pero para no sobrecargar la vista base, solo mostramos un acceso rÃ¡pido -->
-                <p class="text-muted small text-center mt-3">Tus mensajes aparecen aquÃÂ­. Entra al Timeline de un proyecto para chatear.</p>
+        <div class="offcanvas-body p-0 bg-light">
+            <div class="p-3 border-bottom bg-white">
+                <a href="/inbox/" class="btn btn-outline-primary w-100 rounded-pill fw-bold">Ver Bandeja Completa</a>
+            </div>
+            <div class="list-group list-group-flush">
+                {% for chat in chat_projects %}
+                <a href="/project/{{ chat.project_id }}/" class="list-group-item list-group-item-action p-3 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 40px; height: 40px;">
+                            {{ chat.other_user|first|upper }}
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0 fw-bold">{{ chat.other_user }}</h6>
+                                <small class="text-muted">{{ chat.time }}</small>
+                            </div>
+                            <p class="mb-0 text-muted small text-truncate" style="max-width: 200px;">{{ chat.title }}</p>
+                            <p class="mb-0 text-secondary small text-truncate" style="max-width: 200px;">{{ chat.last_message }}</p>
+                        </div>
+                        {% if chat.has_unread %}
+                            <span class="badge bg-danger rounded-pill ms-2">1</span>
+                        {% endif %}
+                    </div>
+                </a>
+                {% empty %}
+                <div class="p-4 text-center text-muted">
+                    No tienes conversaciones activas.
+                </div>
+                {% endfor %}
             </div>
         </div>
     </div>

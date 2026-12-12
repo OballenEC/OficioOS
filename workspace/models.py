@@ -18,6 +18,7 @@ class Milestone(models.Model):
     amount = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
     status = models.CharField(max_length=20, default='PENDING')
     is_completed = models.BooleanField(default=False)
+    is_advance = models.BooleanField(default=False, help_text='Si es True, es un anticipo y se cobra antes de la evidencia')
     evidence_notes = models.TextField(blank=True)
     evidence_image = models.ImageField(upload_to='evidence/', blank=True, null=True)
     evidence_image_url = models.URLField(blank=True)
