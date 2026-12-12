@@ -22,7 +22,6 @@ def professional_dashboard(request):
         specialty_id = request.POST.get('specialty')
         
         category = TradeCategory.objects.get(id=category_id) if category_id else None
-        # Fallback seguro para evitar errores de especialidad vacía
         specialty = TradeSpecialty.objects.get(id=specialty_id) if specialty_id else (category.specialties.first() if category else None)
         
         job = JobRequest.objects.create(
@@ -35,6 +34,7 @@ def professional_dashboard(request):
             specialty=specialty,
             client=request.user
         )
+        # CORRECCIÓN: Eliminado skills_used
         project = Project.objects.create(
             job=job, total=500.00, status='PENDING', professional=request.user, client=request.user
         )
@@ -121,12 +121,10 @@ def client_payment_portal(request, milestone_id):
     qr_image_base64 = None
     
     if milestone.status == 'PENDING':
-        # Si el QR ya fue generado, lo reutilizamos (Persistencia)
         if not milestone.qr_string:
             milestone.qr_string = f"https://api.pey.mx/pay/MIL-{milestone.id}"
             milestone.save()
 
-        # Generar la imagen del QR
         try:
             qr = qrcode.QRCode(version=1, box_size=10, border=5)
             qr.add_data(milestone.qr_string)

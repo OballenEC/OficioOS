@@ -8,7 +8,6 @@ from rest_framework import status
 from django.views.decorators.csrf import csrf_exempt
 from django.utils.decorators import method_decorator
 from django.db import transaction
-from standardwebhooks.webhooks import Webhook
 from workspace.models import Milestone, PaymentTransaction
 from marketplace.models import JobRequest, TradeCategory
 from django.contrib.auth.models import User
@@ -17,9 +16,11 @@ from django.contrib.auth.models import User
 class PeyWebhookView(APIView):
     def post(self, request):
         webhook_id = request.headers.get('webhook-id')
-        data = json.loads(request.body)
+        try:
+            data = json.loads(request.body)
+        except:
+            return Response({'error': 'Invalid JSON'}, status=400)
         
-        # 1. Idempotencia: Verificar si ya procesamos este webhook exacto
         if webhook_id and PaymentTransaction.objects.filter(webhook_id=webhook_id).exists():
             return Response({'status': 'already_processed'}, status=200)
 
@@ -35,11 +36,9 @@ class PeyWebhookView(APIView):
                     with transaction.atomic():
                         milestone = Milestone.objects.select_for_update().get(id=milestone_id)
                         
-                        # Validar que el monto sea exacto
                         if amount != milestone.amount:
                             return Response({'error': 'Monto incorrecto'}, status=400)
 
-                        # Registrar transacción (esto evita duplicados por transaction_id)
                         PaymentTransaction.objects.create(
                             webhook_id=webhook_id,
                             transaction_id=tx_id,
@@ -59,7 +58,6 @@ class PeyWebhookView(APIView):
                         return Response({'status': 'success'}, status=200)
                         
                 except Exception as e:
-                    # Si la transacción ya existía (mismo tx_id, diferente webhook_id)
                     return Response({'error': str(e)}, status=400)
                     
         return Response({'status': 'ignored'}, status=200)
@@ -74,7 +72,6 @@ class WordPressJobCreateView(APIView):
         data = request.data
         idempotency_key = request.headers.get('X-Idempotency-Key')
         
-        # 2. Idempotencia WordPress
         if idempotency_key:
             existing = JobRequest.objects.filter(idempotency_key=idempotency_key).first()
             if existing:

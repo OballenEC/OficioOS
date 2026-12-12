@@ -24,8 +24,13 @@ class Milestone(models.Model):
     qr_string = models.TextField(blank=True, null=True, help_text="Persistencia del QR para evitar duplicados")
     created_at = models.DateTimeField(auto_now_add=True)
 
+class ProjectMessage(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
 class PaymentTransaction(models.Model):
-    # Blindaje Financiero: Evita procesar el mismo webhook dos veces
     webhook_id = models.CharField(max_length=255, unique=True, null=True, blank=True)
     transaction_id = models.CharField(max_length=255, unique=True, null=True, blank=True)
     milestone = models.ForeignKey(Milestone, on_delete=models.CASCADE, related_name='transactions')
