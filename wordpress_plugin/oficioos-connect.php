@@ -19,11 +19,11 @@ function oficioos_job_form_shortcode() {
             <?php wp_nonce_field( 'oficioos_job_nonce' ); ?>
             
             <p class="form-group">
-                <label for="job_title" style="display:block; margin-bottom: 5px; font-weight: 600;">Título del problema:</label>
+                <label for="job_title" style="display:block; margin-bottom: 5px; font-weight: 600;">TÃ­tulo del problema:</label>
                 <input type="text" id="job_title" name="job_title" class="regular-text" required style="width:100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
             </p>
             <p class="form-group">
-                <label for="job_description" style="display:block; margin-bottom: 5px; font-weight: 600;">Descripción del problema:</label>
+                <label for="job_description" style="display:block; margin-bottom: 5px; font-weight: 600;">DescripciÃ³n del problema:</label>
                 <textarea id="job_description" name="job_description" rows="4" required style="width:100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;"></textarea>
             </p>
             <p class="form-group">
@@ -47,7 +47,7 @@ function oficioos_status_shortcode() {
     ob_start();
     ?>
     <div class="oficioos-status-container" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #0d6efd;">
-        <h4 style="margin-top:0; color: #0d6efd;">📊 Tus Estadísticas en OficioOS</h4>
+        <h4 style="margin-top:0; color: #0d6efd;">ðŸ“Š Tus EstadÃ­sticas en OficioOS</h4>
         <p>Conectado como profesional verificado.</p>
         <a href="https://oficioos.onrender.com/dashboard/" target="_blank" style="display: inline-block; background: #0d6efd; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px;">Ir a mi Panel Pro</a>
     </div>
@@ -56,7 +56,7 @@ function oficioos_status_shortcode() {
 }
 add_shortcode( 'oficioos_status', 'oficioos_status_shortcode' );
 
-// 3. Manejar el envío (Mantenemos la lógica robusta)
+// 3. Manejar el envÃ­o (Mantenemos la lÃ³gica robusta)
 function oficioos_handle_form_submission() {
     if ( ! isset( $_POST['oficioos_job_nonce'] ) || ! wp_verify_nonce( $_POST['oficioos_job_nonce'], 'oficioos_job_nonce' ) ) {
         wp_die('Error de seguridad.');
@@ -73,7 +73,8 @@ function oficioos_handle_form_submission() {
     $response = wp_remote_post( $api_url, array(
         'method'    => 'POST',
         'timeout'   => 45,
-        'headers'   => array('Content-Type' => 'application/json', 'X-OficioOS-Key' => 'oficioos_secret_key_2026'),
+        'headers'   => array('Content-Type' => 'application/json', 'X-OficioOS-Key' => 'oficioos_secret_key_2026',
+            'X-Idempotency-Key' => wp_generate_uuid4()),
         'body'      => json_encode( $body ),
     ) );
 

@@ -119,6 +119,12 @@ def client_payment_portal(request, milestone_id):
     milestone = get_object_or_404(Milestone, id=milestone_id)
     qr_image_base64 = None
     if milestone.status == 'PENDING':
+        if not milestone.qr_string:
+            milestone.qr_string = f'https://api.pey.mx/pay/MIL-{milestone.id}'
+            milestone.save()
+        try:
+            qr = qrcode.QRCode(version=1, box_size=10, border=5)
+            qr.add_data(milestone.qr_string)
         try:
             mock_qr_string = f"https://api.pey.mx/pay/MIL-{milestone.id}"
             qr = qrcode.QRCode(version=1, box_size=10, border=5)
@@ -148,11 +154,11 @@ def messages_inbox(request):
 def project_ai_guide(request, project_id):
     project = get_object_or_404(Project, id=project_id)
     ai_guide = {
-        "fase_1": "PreparaciÃ³n y Materiales: Verificar el Ã¡rea de trabajo y comprar insumos faltantes.",
-        "fase_2": "EjecuciÃ³n TÃ©cnica: Realizar el trabajo principal asegurando la protecciÃ³n del mobiliario.",
-        "fase_3": "Pruebas y Entrega: Validar funcionamiento con el cliente y limpiar el Ã¡rea.",
-        "riesgos": ["Falta de material en ferreterÃ­a local", "Retrasos por clima o trÃ¡fico", "Cambios de Ãºltima hora del cliente"],
-        "consejo": "Toma fotografÃ­as del 'Antes' y 'DespuÃ©s' para subirlas como evidencia al sistema."
+        "fase_1": "PreparaciÃƒÂ³n y Materiales: Verificar el ÃƒÂ¡rea de trabajo y comprar insumos faltantes.",
+        "fase_2": "EjecuciÃƒÂ³n TÃƒÂ©cnica: Realizar el trabajo principal asegurando la protecciÃƒÂ³n del mobiliario.",
+        "fase_3": "Pruebas y Entrega: Validar funcionamiento con el cliente y limpiar el ÃƒÂ¡rea.",
+        "riesgos": ["Falta de material en ferreterÃƒÂ­a local", "Retrasos por clima o trÃƒÂ¡fico", "Cambios de ÃƒÂºltima hora del cliente"],
+        "consejo": "Toma fotografÃƒÂ­as del 'Antes' y 'DespuÃƒÂ©s' para subirlas como evidencia al sistema."
     }
     return render(request, 'workspace/ai_guide.html', {'project': project, 'guide': ai_guide})
 def landing_page(request):

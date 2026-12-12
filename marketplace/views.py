@@ -2,7 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import F
-from django.db import transaction
+from django.db import transaction, IntegrityError
 from .models import JobRequest, Proposal, TradeCategory
 from django.contrib.auth.models import User
 from workspace.models import Project, Milestone
@@ -78,14 +78,14 @@ def job_detail(request, job_id):
     proposals = job.proposals.all()
     
     if request.method == 'POST':
-        # ValidaciÃƒÆ’Ã‚Â³n 1: Proyecto abierto
+        # ValidaciÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³n 1: Proyecto abierto
         if job.status != 'OPEN':
-            messages.error(request, "Este proyecto ya no estÃƒÆ’Ã‚Â¡ disponible.")
+            messages.error(request, "Este proyecto ya no estÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¡ disponible.")
             return redirect('job_detail', job_id=job.id)
             
         user = request.user if request.user.is_authenticated else User.objects.first()
         
-        # ValidaciÃƒÆ’Ã‚Â³n 2: Anti-spam
+        # ValidaciÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â³n 2: Anti-spam
         if Proposal.objects.filter(job=job, professional=user).exists():
             messages.warning(request, "Ya te has postulado a este proyecto anteriormente.")
             return redirect('job_detail', job_id=job.id)
@@ -102,7 +102,7 @@ def job_detail(request, job_id):
             proposal.attached_portfolio.set(request.POST.getlist('portfolio'))
         if 'credentials' in request.POST:
             proposal.attached_credentials.set(request.POST.getlist('credentials'))
-        messages.success(request, "Ãƒâ€šÃ‚Â¡Propuesta enviada con ÃƒÆ’Ã‚Â©xito!")
+        messages.success(request, "ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¡Propuesta enviada con ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â©xito!")
         return redirect('job_detail', job_id=job.id)
 
     return render(request, 'marketplace/job_detail.html', {'job': job, 'proposals': proposals})
@@ -110,12 +110,12 @@ def job_detail(request, job_id):
 def accept_proposal(request, proposal_id):
     proposal = get_object_or_404(Proposal, id=proposal_id)
     
-    # Validar que el usuario sea el cliente dueÃ±o del trabajo
+    # Validar que el usuario sea el cliente dueÃƒÂ±o del trabajo
     if request.user != proposal.job.client:
         messages.error(request, "No tienes permiso para aceptar esta propuesta.")
         return redirect('dashboard')
 
-    # TransacciÃ³n atÃ³mica para evitar contratos duplicados
+    # TransacciÃƒÂ³n atÃƒÂ³mica para evitar contratos duplicados
     with transaction.atomic():
         # Bloquear la fila para evitar condiciones de carrera
         proposal = Proposal.objects.select_for_update().get(id=proposal_id)
@@ -154,7 +154,7 @@ def accept_proposal(request, proposal_id):
         # Generar el enlace compartible (si no existe)
         ProposalShareLink.objects.get_or_create(proposal=proposal)
 
-    messages.success(request, "Â¡Propuesta aceptada y contrato generado con Ã©xito!")
+    messages.success(request, "Ã‚Â¡Propuesta aceptada y contrato generado con ÃƒÂ©xito!")
     return redirect('project_detail', project_id=project.id)
 
 def view_shared_proposal(request, token):

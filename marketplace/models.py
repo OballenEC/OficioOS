@@ -26,6 +26,7 @@ class JobRequest(models.Model):
     category = models.ForeignKey(TradeCategory, on_delete=models.SET_NULL, null=True, blank=True)
     specialty = models.ForeignKey(TradeSpecialty, on_delete=models.SET_NULL, null=True, blank=True)
     required_skills = models.TextField(blank=True)
+    idempotency_key = models.CharField(max_length=100, unique=True, null=True, blank=True)
     status = models.CharField(max_length=20, default='OPEN')
     created_at = models.DateTimeField(auto_now_add=True)
     def __str__(self): return self.title
@@ -53,7 +54,7 @@ class ProposalShareLink(models.Model):
         if not self.token:
             self.token = secrets.token_urlsafe(32)[:32]
         if not self.expires_at:
-            self.expires_at = timezone.now() + timedelta(days=7) # Expira en 7 días
+            self.expires_at = timezone.now() + timedelta(days=7) # Expira en 7 dÃ­as
         super().save(*args, **kwargs)
 
     @property
