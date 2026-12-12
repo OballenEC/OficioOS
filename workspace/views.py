@@ -22,7 +22,8 @@ def professional_dashboard(request):
         specialty_id = request.POST.get('specialty')
         
         category = TradeCategory.objects.get(id=category_id) if category_id else None
-        specialty = TradeSpecialty.objects.get(id=specialty_id) if specialty_id else category.specialties.first() if category else None
+        # Fallback seguro para evitar errores de especialidad vacía
+        specialty = TradeSpecialty.objects.get(id=specialty_id) if specialty_id else (category.specialties.first() if category else None)
         
         job = JobRequest.objects.create(
             title=f"Servicio de {specialty.name if specialty else 'Oficio'}" if specialty else f"Servicio para {client_name}",
@@ -118,50 +119,23 @@ def complete_milestone(request, milestone_id):
 def client_payment_portal(request, milestone_id):
     milestone = get_object_or_404(Milestone, id=milestone_id)
     qr_image_base64 = None
+    
     if milestone.status == 'PENDING':
+        # Si el QR ya fue generado, lo reutilizamos (Persistencia)
         if not milestone.qr_string:
-            milestone.qr_string = f'https://api.pey.mx/pay/MIL-{milestone.id}'
+            milestone.qr_string = f"https://api.pey.mx/pay/MIL-{milestone.id}"
             milestone.save()
+
+        # Generar la imagen del QR
         try:
             qr = qrcode.QRCode(version=1, box_size=10, border=5)
             qr.add_data(milestone.qr_string)
-        try:
-            mock_qr_string = f"https://api.pey.mx/pay/MIL-{milestone.id}"
-            qr = qrcode.QRCode(version=1, box_size=10, border=5)
-            qr.add_data(mock_qr_string)
             qr.make(fit=True)
             img = qr.make_image(fill_color="black", back_color="white")
             buffered = BytesIO()
             img.save(buffered, format="PNG")
             qr_image_base64 = base64.b64encode(buffered.getvalue()).decode()
         except Exception as e:
-            print(f"Error: {e}")
+            print(f"Error generando QR: {e}")
+
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
-@login_required(login_url='/users/login/')
-def messages_inbox(request):
-    # Buscamos todos los proyectos donde el usuario es cliente o profesional
-    from django.db.models import Q
-    projects = Project.objects.filter(Q(client=request.user) | Q(professional=request.user)).distinct().order_by('-created_at')
-    
-    # Contamos los mensajes totales para el badge (simulado para la demo)
-    total_messages = ProjectMessage.objects.filter(project__in=projects).count()
-    
-    return render(request, 'workspace/inbox.html', {
-        'projects': projects,
-        'total_messages': total_messages
-    })
-@login_required(login_url='/users/login/')
-def project_ai_guide(request, project_id):
-    project = get_object_or_404(Project, id=project_id)
-    ai_guide = {
-        "fase_1": "PreparaciÃƒÂ³n y Materiales: Verificar el ÃƒÂ¡rea de trabajo y comprar insumos faltantes.",
-        "fase_2": "EjecuciÃƒÂ³n TÃƒÂ©cnica: Realizar el trabajo principal asegurando la protecciÃƒÂ³n del mobiliario.",
-        "fase_3": "Pruebas y Entrega: Validar funcionamiento con el cliente y limpiar el ÃƒÂ¡rea.",
-        "riesgos": ["Falta de material en ferreterÃƒÂ­a local", "Retrasos por clima o trÃƒÂ¡fico", "Cambios de ÃƒÂºltima hora del cliente"],
-        "consejo": "Toma fotografÃƒÂ­as del 'Antes' y 'DespuÃƒÂ©s' para subirlas como evidencia al sistema."
-    }
-    return render(request, 'workspace/ai_guide.html', {'project': project, 'guide': ai_guide})
-def landing_page(request):
-    if request.user.is_authenticated:
-        return redirect('dashboard')
-    return render(request, 'landing.html')
