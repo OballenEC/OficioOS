@@ -234,4 +234,17 @@
         btn.disabled = true;
     });
 </script>
+<!-- Modal de Borrador Guardado -->
+<div class="modal fade" id="draftModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow-lg text-center" style="border-radius: 20px;">
+      <div class="modal-body p-4">
+        <i class="bi bi-cloud-check-fill text-success display-4 mb-3"></i>
+        <h5 class="fw-bold">¡Borrador Guardado!</h5>
+        <p class="text-muted small">Tu progreso se ha guardado. Podrás continuar desde tu panel cuando quieras.</p>
+        <button type="button" class="btn btn-primary rounded-pill w-100" data-bs-dismiss="modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
