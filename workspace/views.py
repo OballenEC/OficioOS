@@ -141,3 +141,14 @@ def landing_page(request):
     if request.user.is_authenticated:
         return redirect('dashboard')
     return render(request, 'landing.html')
+@login_required(login_url='/users/login/')
+def project_ai_guide(request, project_id):
+    project = get_object_or_404(Project, id=project_id)
+    ai_guide = {
+        "fase_1": "Preparación y Materiales: Verificar el área de trabajo y comprar insumos faltantes.",
+        "fase_2": "Ejecución Técnica: Realizar el trabajo principal asegurando la protección del mobiliario.",
+        "fase_3": "Pruebas y Entrega: Validar funcionamiento con el cliente y limpiar el área.",
+        "riesgos": ["Falta de material en ferretería local", "Retrasos por clima o tráfico", "Cambios de última hora del cliente"],
+        "consejo": "Toma fotografías del 'Antes' y 'Después' para subirlas como evidencia al sistema."
+    }
+    return render(request, 'workspace/ai_guide.html', {'project': project, 'guide': ai_guide})
