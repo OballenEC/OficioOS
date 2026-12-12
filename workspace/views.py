@@ -5,11 +5,13 @@ from users.models import ProfessionalProfile, Recommendation
 from users.matching import extract_skills
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
-from django.db.models import Sum, Q, Q
+from django.db.models import Sum, Q
+from io import BytesIO
 import qrcode
 import base64
-from io import BytesIO
 import json
+import os
+import requests
 
 def landing_page(request):
     if request.user.is_authenticated:
@@ -29,14 +31,10 @@ def professional_dashboard(request):
         category = TradeCategory.objects.get(id=category_id) if category_id else None
         specialty = TradeSpecialty.objects.get(id=specialty_id) if specialty_id else (category.specialties.first() if category else None)
         
-        # --- FASE 1: INTEGRACIÓN REAL CON DEEPSEEK ---
-        import os
-        import requests
-        import json
-        
+        # IA REAL
         api_key = os.getenv('DEEPSEEK_API_KEY', '')
         dynamic_milestones = []
-        total_budget = 500.00 # Presupuesto base por defecto
+        total_budget = 500.00
         
         if api_key and raw_text:
             prompt = f"""
@@ -70,7 +68,7 @@ def professional_dashboard(request):
             except Exception as e:
                 print("Error llamando a DeepSeek:", e)
 
-        # Fallback si la IA falla
+        # Fallback
         if not dynamic_milestones:
             dynamic_milestones = [
                 {"title": "Anticipo / Materiales", "description": "Compra de insumos", "amount": total_budget/2},
@@ -91,7 +89,6 @@ def professional_dashboard(request):
             job=job, total=total_budget, status='PENDING', professional=request.user, client=request.user
         )
         
-        # Crear los hitos dinámicos generados por la IA
         for m in dynamic_milestones:
             Milestone.objects.create(
                 project=project, 
@@ -102,6 +99,7 @@ def professional_dashboard(request):
         
         return redirect('dashboard')
 
+    # LÓGICA GET (Aquí ya funciona json)
     projects = Project.objects.filter(professional=request.user).order_by('-created_at')
     profile, _ = ProfessionalProfile.objects.get_or_create(user=request.user)
     
@@ -212,9 +210,6 @@ def project_ai_guide(request, project_id):
 @login_required(login_url='/users/login/')
 def messages_inbox(request):
     projects = Project.objects.filter(Q(client=request.user) | Q(professional=request.user)).distinct().order_by('-created_at')
-    
-    # Obtener el último mensaje de cada proyecto para mostrarlo en la bandeja
     for p in projects:
         p.last_message = p.messages.order_by('-created_at').first()
-        
     return render(request, 'workspace/inbox.html', {'projects': projects, 'total_messages': 0})
