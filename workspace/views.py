@@ -137,3 +137,7 @@ def client_payment_portal(request, milestone_id):
             print(f"Error generando QR: {e}")
 
     return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
+def landing_page(request):
+    if request.user.is_authenticated:
+        return redirect('dashboard')
+    return render(request, 'landing.html')
