@@ -30,6 +30,14 @@
         }
         .fab-chat:hover { transform: scale(1.1) rotate(5deg); box-shadow: 0 8px 25px rgba(13, 110, 253, 0.6); }
         .fab-badge { position: absolute; top: 0; right: 0; background-color: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; display: flex; align-items: center; justify-content: center; border: 2px solid white; }
+            /* Sticky solo para escritorio */
+        @media (min-width: 992px) {
+            .sticky-desktop {
+                position: sticky;
+                top: 100px;
+                z-index: 100;
+            }
+        }
     </style>
 </head>
 <body>
