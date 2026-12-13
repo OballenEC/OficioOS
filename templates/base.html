@@ -10,33 +10,33 @@
         body { background-color: #f8f9fa; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; overflow-x: hidden; }
         
         /* Navbar */
-        .navbar { background-color: #0d1117; border-bottom: 3px solid #0d6efd; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .navbar { background-color: #0d1117; border-bottom: 3px solid #0d6efd; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 1030; }
         .navbar-brand { color: #fff; font-weight: 800; letter-spacing: 1px; display: flex; align-items: center; gap: 8px; }
         
-        /* Tarjetas y Fondo */
-        .card { border-radius: 16px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.6); }
-        .bg-tools { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; }
-        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.06; }
+        /* Tarjetas y Modales */
+        .card { border-radius: 16px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(5px); border: 1px solid rgba(255,255,255,0.6); transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important; }
 
-        /* Bot&Iacute;Â³n Flotante de Mensajes */
+        /* Fondo de Herramientas */
+        .bg-tools { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; overflow: hidden; background-color: #f8f9fa; }
+        .tool-icon { position: absolute; color: #0d6efd; opacity: 0.05; }
+
+        /* Botón Flotante de Mensajes */
         .fab-chat {
             position: fixed; bottom: 30px; right: 30px; width: 65px; height: 65px;
             background: linear-gradient(135deg, #0d6efd, #0dcaf0); color: white; border-radius: 50%;
             display: flex; align-items: center; justify-content: center; font-size: 28px;
-            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); z-index: 1050; transition: all 0.3s ease; cursor: pointer; border: none;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4); z-index: 1050; transition: all 0.3s ease; border: none;
         }
         .fab-chat:hover { transform: scale(1.1) rotate(5deg); box-shadow: 0 8px 25px rgba(13, 110, 253, 0.6); }
-        
-        /* Offcanvas (Paneles deslizantes) */
-        .offcanvas { background-color: #f8f9fa; }
-        .list-group-item { border-radius: 12px !important; margin-bottom: 5px; border: none; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .fab-badge { position: absolute; top: 0; right: 0; background-color: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; display: flex; align-items: center; justify-content: center; border: 2px solid white; }
     </style>
 </head>
 <body>
-    <!-- Fondo de Part&Iacute;Â­culas -->
+    <!-- Fondo de Herramientas -->
     <div class="bg-tools" id="toolBackground"></div>
 
-    <!-- MEN&Iacute;Å¡ LATERAL GLOBAL (Izquierda) -->
+    <!-- MENÚ LATERAL GLOBAL -->
     <div class="offcanvas offcanvas-start" tabindex="-1" id="globalMenu" style="width: 300px;">
         <div class="offcanvas-header bg-dark text-white border-bottom border-primary pb-3">
             <h5 class="offcanvas-title fw-bold"><i class="bi bi-tools text-primary"></i> OficioOS</h5>
@@ -50,28 +50,28 @@
                 <h6 class="fw-bold mb-0">{% if user.is_authenticated %}{{ user.username }}{% else %}Invitado{% endif %}</h6>
                 <p class="text-muted small">Bienvenido a tu ecosistema</p>
             </div>
-            
             <div class="d-grid gap-2">
                 {% if user.is_authenticated %}
                     <a href="/dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-speedometer2 text-primary me-2"></i> Panel Profesional</a>
                     <a href="/client-dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-briefcase text-success me-2"></i> Panel Cliente</a>
-                    <a href="/market/board/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-geo-alt text-danger me-2"></i> Radar Geogr&aacute;fico</a>
+                    <a href="/market/board/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-geo-alt text-danger me-2"></i> Radar Geográfico</a>
                     <a href="/users/talent/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-people text-info me-2"></i> Buscar Talento</a>
-                    <a href="/users/profile/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-person-badge text-warning me-2"></i> Mi Perfil P&Iacute;Âºblico</a>
+                    <a href="/users/profile/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-person-badge text-warning me-2"></i> Mi Perfil Público</a>
+                    <a href="/how-it-works/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-question-circle text-primary me-2"></i> ¿Cómo funciona?</a>
                     <hr>
-                    <a href="/users/logout/" class="btn btn-outline-danger text-start"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesi&oacute;n</a>
+                    <a href="/users/logout/" class="btn btn-outline-danger text-start"><i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión</a>
                 {% else %}
-                    <a href="/users/login/" class="btn btn-primary w-100 fw-bold">Iniciar Sesi&Iacute;Â³n</a>
+                    <a href="/users/login/" class="btn btn-primary w-100 fw-bold">Iniciar Sesión</a>
                 {% endif %}
             </div>
         </div>
     </div>
 
-    <!-- BARRA DE NAVEGACI&Iacute;â€œN SUPERIOR -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
     <nav class="navbar navbar-expand-lg mb-4 sticky-top">
         <div class="container-fluid px-4">
             <div class="d-flex align-items-center">
-                <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#globalMenu" data-bs-backdrop="false" data-bs-scroll="true">
+                <button class="btn btn-outline-light me-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#globalMenu">
                     <i class="bi bi-list fs-4"></i>
                 </button>
                 <a class="navbar-brand" href="/dashboard/">OficioOS</a>
@@ -86,9 +86,10 @@
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                             <li><a class="dropdown-item" href="/users/profile/">Mi Perfil</a></li>
+                            <li><a class="dropdown-item" href="/how-it-works/">¿Cómo funciona?</a></li>
                             {% if user.is_staff %}<li><a class="dropdown-item text-primary" href="/admin/">Panel Admin</a></li>{% endif %}
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/">Cerrar Sesi&oacute;n</a></li>
+                            <li><a class="dropdown-item text-danger fw-bold" href="/users/logout/">Cerrar Sesión</a></li>
                         </ul>
                     </div>
                 {% endif %}
@@ -100,9 +101,9 @@
         {% block content %}{% endblock %}
     </div>
 
-    <!-- BOT&Iacute;â€œN FLOTANTE Y PANEL DE CHAT (Derecha) -->
+    <!-- BOTÓN FLOTANTE Y CHAT OFFCANVAS -->
     {% if user.is_authenticated %}
-    <button class="fab-chat" type="button" data-bs-toggle="offcanvas" data-bs-target="#chatOverlay" data-bs-backdrop="false" data-bs-scroll="true">
+    <button class="fab-chat" type="button" data-bs-toggle="offcanvas" data-bs-target="#chatOverlay">
         <i class="bi bi-chat-dots-fill"></i>
         <span class="fab-badge">1</span>
     </button>
@@ -148,85 +149,71 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- Motor de Part&Iacute;Â­culas -->
+    <!-- SCRIPT DEL FONDO ANIMADO (63 Grados) -->
     <script>
-    // FIX PARA EL MODAL (Pantalla gris atascada)
-    document.addEventListener('hidden.bs.modal', function () {
-        if (document.querySelectorAll('.modal.show').length === 0) {
-            document.body.classList.remove('modal-open');
-            document.body.style.overflow = 'auto';
-            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
-        }
-    });
-
-    // FONDO DIAGONAL UNIFORME A 63 GRADOS (Distribuido y sin superposición)
-    document.addEventListener("DOMContentLoaded", function() {
-        const bgContainer = document.getElementById('toolBackground');
-        if(!bgContainer) return;
-        
-        const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
-        const particles = [];
-        const NUM_PARTICLES = 60; // Aumentamos un poco para llenar mejor la pantalla
-        
-        const angle = 63 * (Math.PI / 180); 
-        const speed = 1.0; 
-        const vx = Math.cos(angle) * speed;
-        const vy = -Math.sin(angle) * speed; 
-
-        for (let i = 0; i < NUM_PARTICLES; i++) {
-            const el = document.createElement('i');
-            el.className = `bi bi-${icons[i % icons.length]} tool-icon`;
+        document.addEventListener("DOMContentLoaded", function() {
+            const bgContainer = document.getElementById('toolBackground');
+            const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
+            const particles = [];
+            const NUM_PARTICLES = 80; // Muchas más piezas para cubrir la pantalla
             
-            const size = Math.floor(Math.random() * 60) + 30; 
-            el.style.fontSize = `${size}px`;
-            el.style.left = '0px'; el.style.top = '0px'; el.style.willChange = 'transform'; 
-            bgContainer.appendChild(el);
+            // Movimiento diagonal a 63 grados
+            const angle = 63 * (Math.PI / 180); 
+            const speed = 1.5; // Velocidad uniforme
+            const vx = Math.cos(angle) * speed;
+            const vy = -Math.sin(angle) * speed; 
 
-            // Posición inicial completamente aleatoria
-            particles.push({
-                element: el,
-                x: Math.random() * window.innerWidth,
-                y: Math.random() * window.innerHeight,
-                vx: vx,
-                vy: vy,
-                rotation: Math.random() * 360,
-                speedRot: (Math.random() - 0.5) * 0.2 
-            });
-        }
-
-        function animate() {
-            for (let i = 0; i < particles.length; i++) {
-                const p = particles[i];
+            for (let i = 0; i < NUM_PARTICLES; i++) {
+                const el = document.createElement('i');
+                el.className = `bi bi-${icons[i % icons.length]} tool-icon`;
                 
-                p.x += p.vx;
-                p.y += p.vy;
-                p.rotation += p.speedRot;
+                // Tamaños aleatorios variados (entre 30px y 90px)
+                const size = Math.floor(Math.random() * 60) + 30; 
+                el.style.fontSize = `${size}px`;
+                
+                el.style.left = '0px';
+                el.style.top = '0px';
+                el.style.willChange = 'transform'; 
+                bgContainer.appendChild(el);
 
-                // Si sale de la pantalla, reaparece en una posición aleatoria abajo o a la izquierda
-                if (p.x > window.innerWidth + 100 || p.y < -100) {
-                    if (Math.random() > 0.5) {
-                        p.x = -100;
-                        p.y = Math.random() * (window.innerHeight + 200);
-                    } else {
-                        p.x = Math.random() * (window.innerWidth + 200);
-                        p.y = window.innerHeight + 100;
-                    }
-                }
-
-                p.element.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg)`;
+                // Distribución inicial aleatoria por toda la pantalla
+                particles.push({
+                    element: el,
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    vx: vx,
+                    vy: vy,
+                    rotation: Math.random() * 360,
+                    speedRot: (Math.random() - 0.5) * 0.2 // Rotación sutil
+                });
             }
-            requestAnimationFrame(animate);
-        }
-        animate();
-    });
-<script>
-    // Fix para el bug del fondo gris atascado de Bootstrap
-    document.addEventListener('DOMContentLoaded', function() {
-        const backdrops = document.querySelectorAll('.modal-backdrop');
-        backdrops.forEach(backdrop => backdrop.remove());
-        document.body.style.overflow = 'auto';
-        document.body.classList.remove('modal-open');
-    });
-</script>
+
+            function animate() {
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rotation += p.speedRot;
+
+                    // Reaparecer al otro lado al salir de la pantalla
+                    if (p.x > window.innerWidth + 100 || p.y < -100) {
+                        // Generación aleatoria en los bordes para evitar líneas y superposiciones
+                        if (Math.random() > 0.5) {
+                            p.x = -100;
+                            p.y = Math.random() * (window.innerHeight + 200);
+                        } else {
+                            p.x = Math.random() * (window.innerWidth + 200);
+                            p.y = window.innerHeight + 100;
+                        }
+                    }
+
+                    p.element.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg)`;
+                }
+                requestAnimationFrame(animate);
+            }
+            animate();
+        });
+    </script>
 </body>
 </html>
