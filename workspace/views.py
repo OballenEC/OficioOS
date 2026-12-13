@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from .models import Project, Milestone, ProjectMessage
+from .models import Project, Milestone, ProjectMessage, PaymentTransaction
 from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
 from users.models import ProfessionalProfile, Recommendation
 from users.matching import extract_skills
