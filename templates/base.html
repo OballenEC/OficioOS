@@ -159,31 +159,30 @@
         }
     });
 
-    // FONDO DIAGONAL UNIFORME A 63 GRADOS
+    // FONDO DIAGONAL UNIFORME A 63 GRADOS (Distribuido y sin superposición)
     document.addEventListener("DOMContentLoaded", function() {
         const bgContainer = document.getElementById('toolBackground');
         if(!bgContainer) return;
         
         const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
         const particles = [];
-        const NUM_PARTICLES = 50; // Cantidad de piezas
+        const NUM_PARTICLES = 60; // Aumentamos un poco para llenar mejor la pantalla
         
-        const angle = 63 * (Math.PI / 180); // 63 grados en radianes
-        const speed = 1.2; // Velocidad constante
+        const angle = 63 * (Math.PI / 180); 
+        const speed = 1.0; 
         const vx = Math.cos(angle) * speed;
-        const vy = -Math.sin(angle) * speed; // Negativo porque Y va hacia arriba
+        const vy = -Math.sin(angle) * speed; 
 
         for (let i = 0; i < NUM_PARTICLES; i++) {
             const el = document.createElement('i');
             el.className = `bi bi-${icons[i % icons.length]} tool-icon`;
             
-            // Tamaño aleatorio entre 30px y 90px
             const size = Math.floor(Math.random() * 60) + 30; 
             el.style.fontSize = `${size}px`;
             el.style.left = '0px'; el.style.top = '0px'; el.style.willChange = 'transform'; 
             bgContainer.appendChild(el);
 
-            // Posiciones iniciales aleatorias en toda la pantalla
+            // Posición inicial completamente aleatoria
             particles.push({
                 element: el,
                 x: Math.random() * window.innerWidth,
@@ -191,7 +190,7 @@
                 vx: vx,
                 vy: vy,
                 rotation: Math.random() * 360,
-                speedRot: (Math.random() - 0.5) * 0.5 // Rotación aleatoria
+                speedRot: (Math.random() - 0.5) * 0.2 
             });
         }
 
@@ -203,10 +202,15 @@
                 p.y += p.vy;
                 p.rotation += p.speedRot;
 
-                // Si sale por arriba o por la derecha, reiniciar abajo a la izquierda
+                // Si sale de la pantalla, reaparece en una posición aleatoria abajo o a la izquierda
                 if (p.x > window.innerWidth + 100 || p.y < -100) {
-                    p.x = -100;
-                    p.y = window.innerHeight + 100;
+                    if (Math.random() > 0.5) {
+                        p.x = -100;
+                        p.y = Math.random() * (window.innerHeight + 200);
+                    } else {
+                        p.x = Math.random() * (window.innerWidth + 200);
+                        p.y = window.innerHeight + 100;
+                    }
                 }
 
                 p.element.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg)`;
@@ -215,7 +219,6 @@
         }
         animate();
     });
-</script>
 <script>
     // Fix para el bug del fondo gris atascado de Bootstrap
     document.addEventListener('DOMContentLoaded', function() {
