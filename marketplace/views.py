@@ -3,7 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import F
 from django.db import transaction, IntegrityError
-from .models import JobRequest, Proposal, TradeCategory
+from .models import JobRequest, Proposal, TradeCategory, ProposalShareLink
 from django.contrib.auth.models import User
 from workspace.models import Project, Milestone
 from users.matching import extract_skills
