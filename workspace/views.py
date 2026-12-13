@@ -122,6 +122,11 @@ def professional_dashboard(request):
     total_earned = Milestone.objects.filter(project__professional=request.user, status='PAID').aggregate(Sum('amount'))['amount__sum'] or 0
     total_pending = Milestone.objects.filter(project__professional=request.user, status='PENDING').aggregate(Sum('amount'))['amount__sum'] or 0
 
+    # Lógica para las pestañas de propuestas
+    active_proposals = Proposal.objects.filter(professional=request.user, status='PENDING')
+    invited_proposals = Proposal.objects.filter(professional=request.user, status='INVITED') # Simulado
+    archived_proposals = Proposal.objects.filter(professional=request.user, status__in=['REJECTED', 'ACCEPTED'])
+
     return render(request, 'workspace/dashboard.html', {
         'projects': projects, 
         'profile': profile, 
@@ -129,7 +134,10 @@ def professional_dashboard(request):
         'categories': categories,
         'specialties_json': json.dumps(specialties_json),
         'total_earned': total_earned,
-        'total_pending': total_pending
+        'total_pending': total_pending,
+        'active_proposals': active_proposals,
+        'invited_proposals': invited_proposals,
+        'archived_proposals': archived_proposals
     })
 
 @login_required(login_url='/users/login/')

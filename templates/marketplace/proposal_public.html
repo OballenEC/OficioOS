@@ -1,59 +1,73 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="row justify-content-center mt-5 mb-5">
-    <div class="col-md-8">
-        <div class="card border-0 shadow-lg" style="border-radius: 20px;">
-            <div class="card-header bg-primary text-white border-0 p-4 text-center" style="border-radius: 20px 20px 0 0;">
-                <h2 class="mb-0 fw-bold">Propuesta de Servicio</h2>
-                <p class="mb-0 text-white-50">Enviada por {{ proposal.professional.username }}</p>
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-lg-10">
+        <div class="row">
+            
+            <!-- COLUMNA IZQUIERDA: Detalles de la Propuesta -->
+            <div class="col-lg-8 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4 p-md-5">
+                        <span class="badge bg-primary mb-2">Propuesta de Servicio</span>
+                        <h2 class="fw-bold mb-4">{{ proposal.job.title }}</h2>
+                        
+                        <h5 class="fw-bold mb-3">Descripción del Proyecto</h5>
+                        <p class="text-secondary mb-4">{{ proposal.job.description }}</p>
+
+                        <h5 class="fw-bold mb-3">Habilidades Requeridas</h5>
+                        <div class="mb-4">
+                            {% for skill in proposal.job.required_skills.split %}
+                                <span class="badge bg-light text-dark border me-1">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+
+                        <hr class="my-4">
+                        
+                        <h5 class="fw-bold mb-3">Perfil del Profesional</h5>
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 60px; height: 60px; font-size: 24px;">
+                                {{ proposal.professional.username|first|upper }}
+                            </div>
+                            <div>
+                                <h5 class="fw-bold mb-0">{{ proposal.professional.username }}</h5>
+                                <p class="text-muted small mb-0"><i class="bi bi-geo-alt-fill text-danger"></i> {{ proposal.professional.profile.location|default:"CDMX" }} | <i class="bi bi-star-fill text-warning"></i> {{ proposal.professional.profile.rating|default:"5.0" }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-light p-4 rounded mt-4 border">
+                            <h6 class="fw-bold text-uppercase text-muted mb-2">Carta de Presentación</h6>
+                            <p class="mb-0 fst-italic">"{{ proposal.cover_letter|default:'Sin carta de presentación.' }}"</p>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="card-body p-5">
-                <h5 class="fw-bold text-muted mb-1">Proyecto:</h5>
-                <h3 class="fw-bold mb-4">{{ proposal.job.title }}</h3>
-                
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <h6 class="fw-bold text-muted">Precio Acordado</h6>
-                        <h2 class="text-success fw-bold">${{ proposal.price }} MXN</h2>
+
+            <!-- COLUMNA DERECHA: Resumen y Acción -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm sticky-top" style="top: 100px; border-radius: 16px;">
+                    <div class="card-body p-4">
+                        <h6 class="text-muted text-uppercase fw-bold mb-1">Presupuesto Propuesto</h6>
+                        <h2 class="display-5 text-success fw-bold mb-3">${{ proposal.price }}</h2>
+                        
+                        <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
+                            <span class="text-muted">Tiempo Estimado:</span>
+                            <span class="fw-bold">{{ proposal.estimated_time }}</span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="text-muted">Enviada el:</span>
+                            <span class="fw-bold">{{ proposal.created_at|date:"d M Y" }}</span>
+                        </div>
+
+                        {% if request.user == proposal.job.client %}
+                            <a href="/market/accept/{{ proposal.id }}/" class="btn btn-success btn-lg w-100 fw-bold rounded-pill shadow-sm mb-3">
+                                <i class="bi bi-check-circle me-1"></i> Contratar y Crear Proyecto
+                            </a>
+                            <p class="text-center text-muted small mb-0">Al contratar, se generar&aacute;n los hitos y el contrato inmutable.</p>
+                        {% else %}
+                            <div class="alert alert-info small mb-0">Vista de solo lectura. Solo el cliente puede contratar.</div>
+                        {% endif %}
                     </div>
-                    <div class="col-md-6">
-                        <h6 class="fw-bold text-muted">Tiempo Estimado</h6>
-                        <h2 class="fw-bold">{{ proposal.estimated_time }}</h2>
-                    </div>
-                </div>
-
-                <hr>
-                <h5 class="fw-bold mb-3">Carta de Presentaci&oacute;n</h5>
-                <p class="text-secondary fs-5 mb-4">"{{ proposal.cover_letter }}"</p>
-
-                {% if proposal.attached_portfolio.exists %}
-                <h5 class="fw-bold mb-3">Portafolio Adjunto</h5>
-                <ul>
-                    {% for item in proposal.attached_portfolio.all %}
-                        <li>{{ item.title }}: {{ item.description }}</li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
-
-                <div class="text-center mt-4 d-print-none">
-                    <button onclick="window.print()" class="btn btn-outline-dark rounded-pill px-4 fw-bold">
-                        <i class="bi bi-file-earmark-pdf"></i> Descargar en PDF
-                    </button>
-                </div>
-                <style>
-                    @media print {
-                        .navbar, .fab-chat, .d-print-none { display: none !important; }
-                        body { background: white !important; }
-                        .card { box-shadow: none !important; border: 1px solid #ddd !important; }
-                    }
-                </style>
-                <div class="text-center mt-5 pt-4 border-top">
-                    {% if request.user == proposal.job.client %}
-                        <p class="text-muted mb-3">Eres el due&ntilde;o de este proyecto. Puedes aceptar la propuesta desde tu panel.</p>
-                        <a href="/market/accept/{{ proposal.id }}/" class="btn btn-success btn-lg w-100 fw-bold rounded-pill shadow">Aceptar Propuesta y Generar Contrato</a>
-                    {% else %}
-                        <div class="alert alert-info">Esta es una vista de solo lectura. Inicia sesi&oacute;n como el cliente para aceptar.</div>
-                    {% endif %}
                 </div>
             </div>
         </div>
