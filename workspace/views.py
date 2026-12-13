@@ -6,6 +6,7 @@ from users.matching import extract_skills
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum, Q
+from datetime import timedelta
 from io import BytesIO
 import qrcode
 import base64
@@ -158,7 +159,29 @@ def project_detail(request, project_id):
             )
             return redirect('project_detail', project_id=project.id)
 
-    return render(request, 'workspace/project_detail.html', {'project': project})
+    # Generar Historial de Actividad (Clase A, cero riesgo de BD)
+    historial = []
+    historial.append({'fecha': project.created_at, 'evento': 'Proyecto Creado', 'icono': 'bi-folder-plus text-primary'})
+    
+    if hasattr(project.job, 'proposals'):
+        for prop in project.job.proposals.all():
+            historial.append({'fecha': prop.created_at, 'evento': f'Propuesta de {prop.professional.username}', 'icono': 'bi-file-earmark-text text-info'})
+            
+    if hasattr(project.job, 'proposal') and hasattr(project.job.proposal, 'contract'):
+        historial.append({'fecha': project.job.proposal.contract.accepted_at, 'evento': 'Contrato Aceptado', 'icono': 'bi-file-earmark-check text-success'})
+
+    for m in project.milestones.all():
+        historial.append({'fecha': m.created_at, 'evento': f'Hito Creado: {m.title}', 'icono': 'bi-flag text-secondary'})
+        if m.is_completed:
+            historial.append({'fecha': m.created_at + timedelta(days=1), 'evento': f'Evidencia subida: {m.title}', 'icono': 'bi-camera text-warning'})
+            
+    for tx in PaymentTransaction.objects.filter(milestone__project=project):
+        historial.append({'fecha': tx.created_at, 'evento': f'Pago Confirmado: ${tx.amount}', 'icono': 'bi-cash-coin text-success'})
+
+    # Ordenar por fecha descendente (lo más reciente primero)
+    historial.sort(key=lambda x: x['fecha'], reverse=True)
+
+    return render(request, 'workspace/project_detail.html', {'project': project, 'historial': historial})
 
 def complete_milestone(request, milestone_id):
     milestone = get_object_or_404(Milestone, id=milestone_id)

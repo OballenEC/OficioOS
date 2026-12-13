@@ -35,6 +35,18 @@
                 </ul>
                 {% endif %}
 
+                <div class="text-center mt-4 d-print-none">
+                    <button onclick="window.print()" class="btn btn-outline-dark rounded-pill px-4 fw-bold">
+                        <i class="bi bi-file-earmark-pdf"></i> Descargar en PDF
+                    </button>
+                </div>
+                <style>
+                    @media print {
+                        .navbar, .fab-chat, .d-print-none { display: none !important; }
+                        body { background: white !important; }
+                        .card { box-shadow: none !important; border: 1px solid #ddd !important; }
+                    }
+                </style>
                 <div class="text-center mt-5 pt-4 border-top">
                     {% if request.user == proposal.job.client %}
                         <p class="text-muted mb-3">Eres el due&ntilde;o de este proyecto. Puedes aceptar la propuesta desde tu panel.</p>

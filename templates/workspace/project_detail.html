@@ -111,4 +111,23 @@
     const chatBox = document.getElementById('chatBox');
     chatBox.scrollTop = chatBox.scrollHeight;
 </script>
+<!-- SECCIÓN DE HISTORIAL DE ACTIVIDAD -->
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-header bg-white border-bottom py-3">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history text-primary"></i> Historial de Actividad</h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <ul class="list-group list-group-flush">
+                            {% for item in historial %}
+                            <li class="list-group-item d-flex align-items-center px-0">
+                                <i class="bi {{ item.icono }} fs-5 me-3"></i>
+                                <div>
+                                    <h6 class="mb-0 fw-bold">{{ item.evento }}</h6>
+                                    <small class="text-muted">{{ item.fecha|date:"d M Y, H:i" }}</small>
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
 {% endblock %}
