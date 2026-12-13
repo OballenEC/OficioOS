@@ -213,3 +213,5 @@ def messages_inbox(request):
     for p in projects:
         p.last_message = p.messages.order_by('-created_at').first()
     return render(request, 'workspace/inbox.html', {'projects': projects, 'total_messages': 0})
+def how_it_works(request):
+    return render(request, 'workspace/how_it_works.html')
