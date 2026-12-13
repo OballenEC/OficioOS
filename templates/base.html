@@ -149,64 +149,83 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
-    <!-- SCRIPT DEL FONDO ANIMADO (63 Grados) -->
+    <!-- SCRIPT DEL FONDO ANIMADO (Distribución Uniforme y Flujo Continuo) -->
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const bgContainer = document.getElementById('toolBackground');
             const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
             const particles = [];
-            const NUM_PARTICLES = 80; // Muchas más piezas para cubrir la pantalla
+            
+            // Configuración de la cuadrícula (Ajusta según cuántas quieras)
+            const COLS = 12; // Columnas
+            const ROWS = 8;  // Filas
+            const NUM_PARTICLES = COLS * ROWS;
             
             // Movimiento diagonal a 63 grados
             const angle = 63 * (Math.PI / 180); 
-            const speed = 1.5; // Velocidad uniforme
+            const speed = 1.2; 
             const vx = Math.cos(angle) * speed;
             const vy = -Math.sin(angle) * speed; 
 
-            for (let i = 0; i < NUM_PARTICLES; i++) {
-                const el = document.createElement('i');
-                el.className = `bi bi-${icons[i % icons.length]} tool-icon`;
-                
-                // Tamaños aleatorios variados (entre 30px y 90px)
-                const size = Math.floor(Math.random() * 60) + 30; 
-                el.style.fontSize = `${size}px`;
-                
-                el.style.left = '0px';
-                el.style.top = '0px';
-                el.style.willChange = 'transform'; 
-                bgContainer.appendChild(el);
+            const cellWidth = window.innerWidth / COLS;
+            const cellHeight = window.innerHeight / ROWS;
 
-                // Distribución inicial aleatoria por toda la pantalla
-                particles.push({
-                    element: el,
-                    x: Math.random() * window.innerWidth,
-                    y: Math.random() * window.innerHeight,
-                    vx: vx,
-                    vy: vy,
-                    rotation: Math.random() * 360,
-                    speedRot: (Math.random() - 0.5) * 0.2 // Rotación sutil
-                });
+            let iconIndex = 0;
+            for (let row = 0; row < ROWS; row++) {
+                for (let col = 0; col < COLS; col++) {
+                    const el = document.createElement('i');
+                    el.className = `bi bi-${icons[iconIndex % icons.length]} tool-icon`;
+                    iconIndex++;
+                    
+                    // Tamaños variados (entre 20px y 70px)
+                    const size = Math.floor(Math.random() * 50) + 20; 
+                    el.style.fontSize = `${size}px`;
+                    el.style.left = '0px';
+                    el.style.top = '0px';
+                    el.style.willChange = 'transform'; 
+                    bgContainer.appendChild(el);
+
+                    // Jitter (desviación aleatoria dentro de la celda para que no se vea como una tabla rígida)
+                    const jitterX = (Math.random() - 0.5) * (cellWidth * 0.5);
+                    const jitterY = (Math.random() - 0.5) * (cellHeight * 0.5);
+
+                    particles.push({
+                        element: el,
+                        baseX: (col * cellWidth) + (cellWidth / 2) + jitterX,
+                        baseY: (row * cellHeight) + (cellHeight / 2) + jitterY,
+                        x: 0, // Se calcula en el primer frame
+                        y: 0,
+                        vx: vx,
+                        vy: vy,
+                        rotation: Math.random() * 360,
+                        speedRot: (Math.random() - 0.5) * 0.1 
+                    });
+                }
             }
 
+            // Tiempo acumulado para calcular la posición exacta
+            let time = 0;
+
             function animate() {
+                time += 1;
+                
+                // Los límites del "toroide" (pantalla + un margen extra)
+                const wrapWidth = window.innerWidth + 200;
+                const wrapHeight = window.innerHeight + 200;
+
                 for (let i = 0; i < particles.length; i++) {
                     const p = particles[i];
                     
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.rotation += p.speedRot;
+                    // Calcular posición basada en el tiempo y la velocidad
+                    let currentX = p.baseX + (p.vx * time);
+                    let currentY = p.baseY + (p.vy * time);
+                    
+                    // Aplicar el módulo para que fluya infinitamente (Wrap-around)
+                    // Sumamos 100 para compensar el margen extra
+                    p.x = ((currentX + 100) % wrapWidth + wrapWidth) % wrapWidth - 100;
+                    p.y = ((currentY + 100) % wrapHeight + wrapHeight) % wrapHeight - 100;
 
-                    // Reaparecer al otro lado al salir de la pantalla
-                    if (p.x > window.innerWidth + 100 || p.y < -100) {
-                        // Generación aleatoria en los bordes para evitar líneas y superposiciones
-                        if (Math.random() > 0.5) {
-                            p.x = -100;
-                            p.y = Math.random() * (window.innerHeight + 200);
-                        } else {
-                            p.x = Math.random() * (window.innerWidth + 200);
-                            p.y = window.innerHeight + 100;
-                        }
-                    }
+                    p.rotation += p.speedRot;
 
                     p.element.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg)`;
                 }
