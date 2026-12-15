@@ -60,6 +60,14 @@
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+{% if profile.specialties.all %}
+<div class="mb-3">
+  <strong>Especialidades:</strong>
+  {% for sp in profile.specialties.all %}
+    <span class="badge bg-primary me-1">{{ sp.name }}</span>
+  {% endfor %}
+</div>
+{% endif %}
                             <h5 class="fw-bold mb-0">Certificaciones</h5>
                             <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#addCredentialModal">
                                 <i class="bi bi-plus-lg"></i> A&ntilde;adir

@@ -94,10 +94,9 @@ def job_detail(request, job_id):
         time_est = request.POST.get('estimated_time')
         cover = request.POST.get('cover_letter', '')
         
-        proposal = proposal = Proposal.objects.create(
+        proposal = Proposal.objects.create(
             job=job, professional=user, price=price,
             estimated_time=time_est, cover_letter=cover, status='PENDING',
-            attachment=request.FILES.get('attachment')
         )
         if 'portfolio' in request.POST:
             proposal.attached_portfolio.set(request.POST.getlist('portfolio'))
@@ -155,7 +154,7 @@ def accept_proposal(request, proposal_id):
         # Generar el enlace compartible (si no existe)
         ProposalShareLink.objects.get_or_create(proposal=proposal)
 
-    messages.success(request, "¡Propuesta aceptada y contrato generado con éxito!")
+        messages.success(request, "¡Propuesta aceptada y contrato generado con éxito!")
     return redirect('project_detail', project_id=project.id)
 
 def view_shared_proposal(request, token):
