@@ -1,24 +1,34 @@
-﻿import requests
+﻿import os
 import json
 import datetime
+import requests
+import django
+
+# Configurar Django
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
+django.setup()
+
+from workspace.models import Milestone
 from standardwebhooks.webhooks import Webhook
 
-# El mismo secreto que pusiste en el .env
-secret = "whsec_test123"
-url = "http://127.0.0.1:8000/api/webhook/pey/"
+# 1. Obtener el primer hito pendiente
+milestone = Milestone.objects.filter(status='PENDING').first()
+if not milestone:
+    print("❌ No hay hitos pendientes. Crea un proyecto primero.")
+    exit()
 
-# Los datos que supuestamente envía Pey
+print(f"🎯 Hito encontrado: ID={milestone.id}, Título={milestone.title}, Monto=${milestone.amount}")
+
+# 2. Generar la firma criptográfica (usando el secreto de pruebas)
+secret = "whsec_test123"
 payload = {
     "type": "codi.qr.payment_received",
-    "numRef": "ORD-1",
-    "transactionId": "test123",
-    "amount": 70.0
+    "numRef": f"MIL-{milestone.id}",
+    "transactionId": "test_123",
+    "amount": float(milestone.amount)
 }
+payload_bytes = json.dumps(payload).encode('utf-8')
 
-payload_str = json.dumps(payload)
-payload_bytes = payload_str.encode('utf-8')
-
-# Generamos la firma criptográfica
 wh = Webhook(secret)
 msg_id = "msg_123"
 timestamp = datetime.datetime.now(datetime.timezone.utc)
@@ -31,6 +41,7 @@ headers = {
     "webhook-signature": signature
 }
 
-# Enviamos la petición a nuestro Django
+# 3. Enviar el webhook
+url = "http://127.0.0.1:8000/api/webhook/pey/"
 response = requests.post(url, data=payload_bytes, headers=headers)
-print("Respuesta del servidor:", response.status_code, response.text)
+print(f"✅ Respuesta del servidor: {response.status_code} - {response.text}")
