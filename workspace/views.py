@@ -213,7 +213,7 @@ def client_payment_portal(request, milestone_id):
     error_msg = None
 
     if milestone.status == 'PENDING':
-        if not milestone.qr_string:
+        if not milestone.qr_string or milestone.qr_string.startswith('https://api.pey.mx/pay/'):
             api_key = os.getenv('PEY_API_KEY', '')
             if api_key:
                 try:
