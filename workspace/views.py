@@ -243,7 +243,7 @@ def client_payment_portal(request, milestone_id):
                 milestone.save()
 
         try:
-            qr = qrcode.QRCode(versión=1, box_size=10, border=5)
+            qr = qrcode.QRCode(box_size=10, border=5)
             qr.add_data(milestone.qr_string)
             qr.make(fit=True)
             img = qr.make_image(fill_color='black', back_color='white')
