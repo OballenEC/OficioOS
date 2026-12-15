@@ -162,86 +162,45 @@
     <!-- SCRIPT DEL FONDO ANIMADO (Distribución Uniforme y Flujo Continuo) -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    const bg = document.getElementById('toolBackground');
-    if (!bg) return;
-
+    const bg = document.getElementById('toolBackground'); if (!bg) return;
     const icons = ['wrench','gear','hammer','tools','screwdriver','paint-bucket','lightning-charge','cone-striped','plug','nut','rulers','scissors'];
-
-    // ===== TUNING =====
-    const TARGET = 180;            // cantidad de partículas (sube/baja densidad)
-    const JITTER_FRAC = 0.03;      // 3% del tamaño de celda (antes 0.15)
-    const SPEED = 1.0;             // px/frame
-    const ANGLE_DEG = 63;
-    const MARGIN = 200;
-    const MAX_SIZE_CAP = 32;       // cap absoluto en px
-    const MAX_SIZE_FRAC = 0.32;    // cap relativo a la celda
-    // ==================
-
+    const TARGET = 170;
+    const MAX_SIZE_CAP = 50, MAX_SIZE_FRAC = 0.38, JITTER_FRAC = 0.015;
+    const SPEED = 1.0, ANGLE_DEG = 63, MARGIN = 200;
     const aspect = window.innerWidth / window.innerHeight;
     const COLS = Math.max(8, Math.round(Math.sqrt(TARGET * aspect)));
     const ROWS = Math.max(6, Math.round(TARGET / COLS));
-    const cellW = window.innerWidth / COLS;
-    const cellH = window.innerHeight / ROWS;
-    const cellMin = Math.min(cellW, cellH);
-    const maxSize = Math.min(MAX_SIZE_CAP, cellMin * MAX_SIZE_FRAC);
-
-    const ANGLE = ANGLE_DEG * Math.PI / 180;
-    const vx = Math.cos(ANGLE) * SPEED;
-    const vy = -Math.sin(ANGLE) * SPEED;
-
-    const W = window.innerWidth + MARGIN * 2;
-    const H = window.innerHeight + MARGIN * 2;
+    const cw = window.innerWidth / COLS, ch = window.innerHeight / ROWS;
+    const maxSize = Math.min(MAX_SIZE_CAP, Math.min(cw, ch) * MAX_SIZE_FRAC);
+    const A = ANGLE_DEG * Math.PI / 180;
+    const vx = Math.cos(A) * SPEED, vy = -Math.sin(A) * SPEED;
+    const W = window.innerWidth + MARGIN * 2, H = window.innerHeight + MARGIN * 2;
     const MAX_PHASE = Math.max(W, H) * 1.2;
-
-    const particles = [];
-    let idx = 0;
-
-    for (let r = 0; r < ROWS; r++) {
-        for (let c = 0; c < COLS; c++) {
-            const el = document.createElement('i');
-            el.className = 'bi bi-' + icons[idx % icons.length] + ' tool-icon';
-            idx++;
-
-            const size = maxSize * (0.80 + Math.random() * 0.20);
-            el.style.fontSize = size + 'px';
-            el.style.left = '0px';
-            el.style.top = '0px';
-            el.style.opacity = 0.055;
-            el.style.willChange = 'transform';
-            bg.appendChild(el);
-
-            const jitterX = (Math.random() - 0.5) * cellW * JITTER_FRAC;
-            const jitterY = (Math.random() - 0.5) * cellH * JITTER_FRAC;
-            const phase = Math.random() * MAX_PHASE;
-
-            particles.push({
-                el: el,
-                baseX: c * cellW + cellW / 2 + jitterX + vx * phase,
-                baseY: r * cellH + cellH / 2 + jitterY + vy * phase,
-                rot: 0,
-                rotSpeed: 0
-            });
-        }
+    const P = []; let i = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const el = document.createElement('i');
+        el.className = 'bi bi-' + icons[i % icons.length] + ' tool-icon'; i++;
+        const size = maxSize * (0.80 + Math.random() * 0.20);
+        el.style.fontSize = size + 'px'; el.style.left = '0px'; el.style.top = '0px';
+        el.style.opacity = 0.06; el.style.willChange = 'transform'; bg.appendChild(el);
+        const jx = (Math.random() - 0.5) * cw * JITTER_FRAC;
+        const jy = (Math.random() - 0.5) * ch * JITTER_FRAC;
+        const ph = Math.random() * MAX_PHASE;
+        P.push({ el, bx: c * cw + cw / 2 + jx + vx * ph, by: r * ch + ch / 2 + jy + vy * ph });
     }
-
-    console.log('BG grid ' + COLS + 'x' + ROWS + ' = ' + particles.length + ' particles | maxSize=' + maxSize.toFixed(1) + 'px');
-
+    console.log('BG ' + COLS + 'x' + ROWS + ' = ' + P.length + ' | size=' + maxSize.toFixed(0) + 'px');
     let t = 0;
-    function animate() {
+    (function loop() {
         t += 1;
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            const x = p.baseX + vx * t;
-            const y = p.baseY + vy * t;
-
+        for (let k = 0; k < P.length; k++) {
+            const p = P[k];
+            const x = p.bx + vx * t, y = p.by + vy * t;
             const wx = ((x + MARGIN) % W + W) % W - MARGIN;
             const wy = ((y + MARGIN) % H + H) % H - MARGIN;
-
             p.el.style.transform = 'translate(' + wx + 'px,' + wy + 'px)';
         }
-        requestAnimationFrame(animate);
-    }
-    animate();
+        requestAnimationFrame(loop);
+    })();
 });
 </script>
 </body>
