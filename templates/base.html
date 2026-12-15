@@ -38,7 +38,11 @@
                 z-index: 100;
             }
         }
-    </style>
+    /* Fix para modales no bloqueantes */
+.modal.no-backdrop { position: unset; background-color: transparent; overflow: visible; }
+.modal.no-backdrop .modal-dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); margin: 0; z-index: 1060; }
+.modal.no-backdrop .modal-content { box-shadow: 0 15px 40px rgba(0,0,0,0.2); }
+</style>
 </head>
 <body>
     <!-- Fondo de Herramientas -->
