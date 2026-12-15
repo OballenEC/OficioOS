@@ -256,6 +256,7 @@ def client_payment_portal(request, milestone_id):
     return render(request, 'workspace/payment_portal.html', {
         'milestone': milestone,
         'qr_image': qr_image_base64,
+        'qr_image_base64': qr_image_base64,
         'error_msg': error_msg
     })
 
