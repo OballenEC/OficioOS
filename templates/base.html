@@ -157,88 +157,72 @@
     
     <!-- SCRIPT DEL FONDO ANIMADO (Distribución Uniforme y Flujo Continuo) -->
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
-            const bgContainer = document.getElementById('toolBackground');
-            const icons = ['wrench', 'gear', 'hammer', 'tools', 'screwdriver', 'paint-bucket', 'lightning-charge', 'cone-striped', 'plug', 'nut', 'rulers', 'scissors'];
-            const particles = [];
-            
-            // Configuración de la cuadrícula (Ajusta según cuántas quieras)
-            const COLS = 12; // Columnas
-            const ROWS = 8;  // Filas
-            const NUM_PARTICLES = COLS * ROWS;
-            
-            // Movimiento diagonal a 63 grados
-            const angle = 63 * (Math.PI / 180); 
-            const speed = 1.2; 
-            const vx = Math.cos(angle) * speed;
-            const vy = -Math.sin(angle) * speed; 
+document.addEventListener("DOMContentLoaded", function () {
+    const bg = document.getElementById('toolBackground');
+    if (!bg) return;
 
-            const cellWidth = window.innerWidth / COLS;
-            const cellHeight = window.innerHeight / ROWS;
+    const icons = ['wrench','gear','hammer','tools','screwdriver','paint-bucket','lightning-charge','cone-striped','plug','nut','rulers','scissors'];
+    const COLS = 12;
+    const ROWS = 8;
+    const ANGLE = 63 * Math.PI / 180;
+    const SPEED = 1.1;
+    const vx = Math.cos(ANGLE) * SPEED;
+    const vy = -Math.sin(ANGLE) * SPEED;
+    const cellW = window.innerWidth / COLS;
+    const cellH = window.innerHeight / ROWS;
 
-            let iconIndex = 0;
-            for (let row = 0; row < ROWS; row++) {
-                for (let col = 0; col < COLS; col++) {
-                    const el = document.createElement('i');
-                    el.className = `bi bi-${icons[iconIndex % icons.length]} tool-icon`;
-                    iconIndex++;
-                    
-                    // Tamaños variados (entre 20px y 70px)
-                    const size = Math.floor(Math.random() * 50) + 20; 
-                    el.style.fontSize = `${size}px`;
-                    el.style.left = '0px';
-                    el.style.top = '0px';
-                    el.style.willChange = 'transform'; 
-                    bgContainer.appendChild(el);
+    const particles = [];
+    let idx = 0;
 
-                    // Jitter (desviación aleatoria dentro de la celda para que no se vea como una tabla rígida)
-                    const jitterX = (Math.random() - 0.5) * (cellWidth * 0.5);
-                    const jitterY = (Math.random() - 0.5) * (cellHeight * 0.5);
+    for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+            const el = document.createElement('i');
+            el.className = `bi bi-${icons[idx % icons.length]} tool-icon`;
+            idx++;
+            const size = 28 + Math.random() * 48;
+            el.style.fontSize = `${size}px`;
+            el.style.left = '0px';
+            el.style.top = '0px';
+            el.style.opacity = 0.055;
+            el.style.willChange = 'transform';
+            bg.appendChild(el);
 
-                    particles.push({
-                        element: el,
-                        baseX: (col * cellWidth) + (cellWidth / 2) + jitterX,
-                        baseY: (row * cellHeight) + (cellHeight / 2) + jitterY,
-                        x: 0, // Se calcula en el primer frame
-                        y: 0,
-                        vx: vx,
-                        vy: vy,
-                        rotation: Math.random() * 360,
-                        speedRot: (Math.random() - 0.5) * 0.1 
-                    });
-                }
-            }
+            const jitterX = (Math.random() - 0.5) * cellW * 0.45;
+            const jitterY = (Math.random() - 0.5) * cellH * 0.45;
 
-            // Tiempo acumulado para calcular la posición exacta
-            let time = 0;
+            particles.push({
+                el,
+                baseX: c * cellW + cellW / 2 + jitterX,
+                baseY: r * cellH + cellH / 2 + jitterY,
+                speedFactor: 0.9 + Math.random() * 0.2,
+                rot: Math.random() * 360,
+                rotSpeed: (Math.random() - 0.5) * 0.12
+            });
+        }
+    }
 
-            function animate() {
-                time += 1;
-                
-                // Los límites del "toroide" (pantalla + un margen extra)
-                const wrapWidth = window.innerWidth + 200;
-                const wrapHeight = window.innerHeight + 200;
+    let t = 0;
+    const margin = 120;
 
-                for (let i = 0; i < particles.length; i++) {
-                    const p = particles[i];
-                    
-                    // Calcular posición basada en el tiempo y la velocidad
-                    let currentX = p.baseX + (p.vx * time);
-                    let currentY = p.baseY + (p.vy * time);
-                    
-                    // Aplicar el módulo para que fluya infinitamente (Wrap-around)
-                    // Sumamos 100 para compensar el margen extra
-                    p.x = ((currentX + 100) % wrapWidth + wrapWidth) % wrapWidth - 100;
-                    p.y = ((currentY + 100) % wrapHeight + wrapHeight) % wrapHeight - 100;
+    function animate() {
+        t += 1;
+        const W = window.innerWidth + margin * 2;
+        const H = window.innerHeight + margin * 2;
 
-                    p.rotation += p.speedRot;
+        for (const p of particles) {
+            const x = p.baseX + vx * t * p.speedFactor;
+            const y = p.baseY + vy * t * p.speedFactor;
 
-                    p.element.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rotation}deg)`;
-                }
-                requestAnimationFrame(animate);
-            }
-            animate();
-        });
-    </script>
+            const wx = ((x + margin) % W + W) % W - margin;
+            const wy = ((y + margin) % H + H) % H - margin;
+
+            p.rot += p.rotSpeed;
+            p.el.style.transform = `translate(${wx}px, ${wy}px) rotate(${p.rot}deg)`;
+        }
+        requestAnimationFrame(animate);
+    }
+    animate();
+});
+</script>
 </body>
 </html>

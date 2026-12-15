@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Project, Milestone, ProjectMessage, PaymentTransaction
-from marketplace.models import JobRequest, TradeCategory, TradeSpecialty
+from marketplace.models import JobRequest, TradeCategory, TradeSpecialty, Proposal
 from users.models import ProfessionalProfile, Recommendation
 from users.matching import extract_skills
 from django.contrib.auth.models import User

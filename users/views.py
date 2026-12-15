@@ -1,6 +1,6 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import ProfessionalProfile, ClientProfile, PortfolioItem, Credential
-from .forms import ProfessionalProfileForm, ClientProfileForm
+from .forms import ProfessionalProfileForm, ClientProfileForm, ClientRegistrationForm, ProfessionalRegistrationForm
 from workspace.models import Project
 from marketplace.models import JobRequest
 from django.contrib.auth.models import User
@@ -143,21 +143,40 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import login
 from .forms import UserRegistrationForm
 
-def register_view(request):
-    if request.method == 'POST':
-        form = UserRegistrationForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            user_type = form.cleaned_data.get('user_type')
-            
-            # Crear el perfil correspondiente según el rol
-            if user_type == 'PROFESSIONAL':
-                ProfessionalProfile.objects.create(user=user, bio="Nuevo profesional en OficioOS.")
-            else:
-                ClientProfile.objects.create(user=user, company_name="Cliente Nuevo")
-                
-            login(request, user)
-            return redirect('dashboard')
+def register_view(request, role='client'):
+    if role == 'professional':
+        Form = ProfessionalRegistrationForm
+        template = 'users/register_professional.html'
     else:
-        form = UserRegistrationForm()
-    return render(request, 'users/register.html', {'form': form})
+        Form = ClientRegistrationForm
+        template = 'users/register_client.html'
+
+    if request.method == 'POST':
+        form = Form(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.email = form.cleaned_data.get('email', '')
+            user.first_name = form.cleaned_data.get('first_name', '')
+            user.last_name = form.cleaned_data.get('last_name', '')
+            user.save()
+
+            if role == 'professional':
+                profile, _ = ProfessionalProfile.objects.get_or_create(user=user)
+                profile.location = form.cleaned_data.get('location', '')
+                profile.save()
+                specialty = form.cleaned_data.get('primary_specialty')
+                if specialty:
+                    profile.specialties.add(specialty)
+                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                return redirect('dashboard')
+            else:
+                client, _ = ClientProfile.objects.get_or_create(user=user)
+                client.company_name = form.cleaned_data.get('company_name', '')
+                client.location = form.cleaned_data.get('location', '')
+                client.save()
+                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                return redirect('client_dashboard')
+    else:
+        form = Form()
+
+    return render(request, template, {'form': form, 'role': role})

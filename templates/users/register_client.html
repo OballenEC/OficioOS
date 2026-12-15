@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="card-body p-5">
+                <h2 class="fw-bold text-center mb-1">Crear cuenta de Cliente</h2>
+                <p class="text-muted text-center mb-4">Encuentra profesionales para tus proyectos.</p>
+                <form method="POST">
+                    {% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}<div class="text-danger small">{{ field.errors|striptags }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-success w-100 fw-bold rounded-pill py-2 mt-3">Registrarme como Cliente</button>
+                </form>
+                <div class="text-center mt-4">
+                    <p class="text-muted small mb-0">¿Ya tienes cuenta? <a href="/users/login/" class="fw-bold text-decoration-none">Inicia Sesión</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
