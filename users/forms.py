@@ -8,7 +8,7 @@ class ClientRegistrationForm(UserCreationForm):
     email = forms.EmailField(required=True, label="Email", widget=forms.EmailInput(attrs={'class': 'form-control bg-light'}))
     first_name = forms.CharField(max_length=150, required=True, label="Nombre", widget=forms.TextInput(attrs={'class': 'form-control bg-light'}))
     last_name = forms.CharField(max_length=150, required=True, label="Apellido", widget=forms.TextInput(attrs={'class': 'form-control bg-light'}))
-    company_name = forms.CharField(max_length=255, required=False, label="Empresa (opcional)", widget=forms.TextInput(attrs={'class': 'form-control bg-light'}))
+    company_name = forms.CharField(max_length=255, required=False, label="Empresa (opciónal)", widget=forms.TextInput(attrs={'class': 'form-control bg-light'}))
     location = forms.CharField(max_length=255, required=True, label="Ciudad / País", widget=forms.TextInput(attrs={'class': 'form-control bg-light'}))
 
     class Meta:
@@ -26,7 +26,7 @@ class ProfessionalRegistrationForm(UserCreationForm):
     first_name = forms.CharField(max_length=150, required=True, label="Nombre", widget=forms.TextInput(attrs={'class': 'form-control bg-light'}))
     last_name = forms.CharField(max_length=150, required=True, label="Apellido", widget=forms.TextInput(attrs={'class': 'form-control bg-light'}))
     location = forms.CharField(max_length=255, required=True, label="Ciudad / País", widget=forms.TextInput(attrs={'class': 'form-control bg-light'}))
-    primary_specialty = forms.ModelChoiceField(queryset=TradeSpecialty.objects.all(), required=False, label="Especialidad principal (opcional)", widget=forms.Select(attrs={'class': 'form-select bg-light'}))
+    primary_specialty = forms.ModelChoiceField(queryset=TradeSpecialty.objects.all(), required=False, label="Especialidad principal (opciónal)", widget=forms.Select(attrs={'class': 'form-select bg-light'}))
 
     class Meta:
         model = User

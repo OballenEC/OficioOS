@@ -10,11 +10,17 @@ from django.contrib import messages
 def professional_profile(request, user_id=None):
     if user_id:
         profile = get_object_or_404(ProfessionalProfile, user__id=user_id)
+        is_owner = request.user.is_authenticated and profile.user_id == request.user.id
     else:
-        profile = ProfessionalProfile.objects.filter(user=request.user).first() or ProfessionalProfile.objects.first()
+        profile = ProfessionalProfile.objects.filter(user=request.user).first() if request.user.is_authenticated else None
+        if not profile and request.user.is_authenticated and hasattr(request.user, 'client_profile'):
+            return redirect('my_client_profile')
+        if not profile:
+            profile = ProfessionalProfile.objects.first()
+        is_owner = request.user.is_authenticated and profile is not None and profile.user_id == request.user.id
         if not profile:
             user, _ = User.objects.get_or_create(username='admin')
-            profile = ProfessionalProfile.objects.create(user=user, bio="Electricista certificado.", location="CDMX", rating=4.9, skills="Electricidad, PlomerÃƒÂ­a", experience_years=5)
+            profile = ProfessionalProfile.objects.create(user=user, bio="Electricista certificado.", location="CDMX", rating=4.9, skills="Electricidad, Plomería", experience_years=5)
     
     completed_projects = Project.objects.filter(professional=profile.user, status='PAID')
     credentials = profile.credentials.all()
@@ -26,7 +32,8 @@ def professional_profile(request, user_id=None):
         'completed_projects': completed_projects,
         'credentials': credentials,
         'portfolio': portfolio,
-        'recommendations': recommendations
+        'recommendations': recommendations,
+        'is_owner': is_owner
     })
 
 def client_profile(request, user_id=None):
@@ -81,7 +88,7 @@ def invite_professional(request, user_id):
         from workspace.models import Milestone
         Milestone.objects.create(project=project, title="Inicio del trabajo", description="Acordado con el cliente.", amount=budget)
         
-        messages.success(request, f'InvitaciÃƒÂ³n enviada a {professional_user.username}. Revisa tu Timeline.')
+        messages.success(request, f'Invitación enviada a {professional_user.username}. Revisa tu Timeline.')
         return redirect('dashboard')
     return render(request, 'users/invite_professional.html', {'professional': professional_user})
 

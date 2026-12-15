@@ -13,7 +13,7 @@
                     </div>
                     <div>
                         <h5 class="mb-0 fw-bold text-dark">Radar de Oportunidades</h5>
-                        <p class="mb-0 text-muted small">Configura tu zona de bÍƒºsqueda</p>
+                        <p class="mb-0 text-muted small">Configura tu zona de búsqueda</p>
                     </div>
                 </div>
 
@@ -24,7 +24,7 @@
                             <input type="text" name="skill" class="form-control border-secondary" placeholder="Ej. Electricidad" value="{{ skill_query }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-muted">UbicaciÍƒÂ³n Central</label>
+                            <label class="form-label small fw-bold text-muted">Ubicación Central</label>
                             <select name="location" id="locationSelect" class="form-select border-secondary">
                                 <option value="CDMX" {% if location_query == 'CDMX' %}selected{% endif %}>CDMX</option>
                                 <option value="Edomex" {% if location_query == 'Edomex' %}selected{% endif %}>Edomex</option>
@@ -40,8 +40,8 @@
                             <input type="range" name="radius" class="form-range" min="5" max="100" step="5" value="{{ radius_km }}" id="radiusSlider">
                         </div>
                         <div class="d-flex gap-2">
-                            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="locateUser()" title="Usar mi ubicaciÍƒÂ³n real">
-                                <i class="bi bi-crosshair"></i> Mi UbicaciÍƒÂ³n
+                            <button type="button" class="btn btn-outline-secondary rounded-pill px-3" onclick="locateUser()" title="Usar mi ubicación real">
+                                <i class="bi bi-crosshair"></i> Mi Ubicación
                             </button>
                             <button type="submit" class="btn btn-primary fw-bold px-4 rounded-pill">
                                 <i class="bi bi-search"></i> Escanear
@@ -163,7 +163,7 @@
         radiusCircle.setLatLng(userLocation);
         centerMarker.setLatLng(userLocation);
         map.fitBounds(radiusCircle.getBounds());
-        centerMarker.bindPopup("<b>Tu ubicaciÍƒÂ³n real</b>").openPopup();
+        centerMarker.bindPopup("<b>Tu ubicación real</b>").openPopup();
         locationSelect.value = "";
     });
 </script>

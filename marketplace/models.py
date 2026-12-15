@@ -57,7 +57,7 @@ class ProposalShareLink(models.Model):
         if not self.token:
             self.token = secrets.token_urlsafe(32)[:32]
         if not self.expires_at:
-            self.expires_at = timezone.now() + timedelta(days=7) # Expira en 7 dÃ­as
+            self.expires_at = timezone.now() + timedelta(days=7) # Expira en 7 días
         super().save(*args, **kwargs)
 
     @property

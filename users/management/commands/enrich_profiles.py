@@ -38,7 +38,7 @@ class Command(BaseCommand):
             defaults={'institution': 'Siemens México', 'status': 'VERIFIED'}
         )
         
-        # Crear recomendaciones para admin
+        # Crear recomendaciónes para admin
         Recommendation.objects.get_or_create(
             professional=admin_profile, client_name="Constructora del Valle",
             defaults={'comment': "Excelente trabajo en la instalación eléctrica de nuestra obra. Muy profesional y limpio.", 'rating': 5}

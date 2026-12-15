@@ -18,7 +18,7 @@ class Command(BaseCommand):
 
         skills_data = [
             ("Electricista_Pro", "Electricidad", "Cableado, Tableros, Cortocircuitos"),
-            ("Plomero_Express", "Plomería", "Fugas, Tuberías, Destapes"),
+            ("Plomería", "Plomería", "Fugas, Tuberías, Destapes"),
             ("Carpintero_Maestro", "Carpintería", "Muebles, Puertas, Closets")
         ]
         
@@ -31,7 +31,7 @@ class Command(BaseCommand):
 
         ofertas = [
             ("Electricidad e instalaciones eléctricas", "Reparación de cortocircuito", "Se me botó el switch de la casa y huelo a quemado. Necesito revisión del tablero.", "Tableros, Electricidad"),
-            ("Plomería e instalaciones hidráulicas", "Fuga de agua en lavabo", "Hay una fuga constante debajo del lavabo de la cocina.", "Fugas, Tuberías"),
+            ("Plomería", "Fuga de agua en lavabo", "Hay una fuga constante debajo del lavabo de la cocina.", "Fugas, Tuberías"),
             ("Carpintería y ebanistería", "Ajuste de puerta de clóset", "La puerta de mi clóset no cierra bien. Necesito que la reparen.", "Puertas, Closets")
         ]
 

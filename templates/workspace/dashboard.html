@@ -211,7 +211,7 @@
                 option.textContent = spec.name;
                 specialtySelect.appendChild(option);
             });
-            // Auto-seleccionar la primera opción para evitar errores si el usuario se le olvida
+            // Auto-selecciónar la primera opción para evitar errores si el usuario se le olvida
             if (specialtySelect.options.length > 1) {
                 specialtySelect.selectedIndex = 1; 
             }
@@ -223,7 +223,7 @@
         updateSpecialties(this.value);
     });
 
-    // Si ya hay una categoría seleccionada al cargar la página (por un error previo)
+    // Si ya hay una categoría selecciónada al cargar la página (por un error previo)
     if (categorySelect.value) {
         updateSpecialties(categorySelect.value);
     }
