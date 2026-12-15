@@ -72,6 +72,7 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                     'workspace.context_processors.chat_context',
+                    'users.context_processors.role_context',
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',

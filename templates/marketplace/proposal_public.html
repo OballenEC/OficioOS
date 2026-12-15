@@ -36,6 +36,7 @@
                                     <i class="bi bi-star-fill text-warning"></i> {{ proposal.professional.profile.rating|default:"5.0" }} (Rese&ntilde;as)
                                 </p>
                                 <p class="small text-secondary mb-2">{{ proposal.professional.profile.bio|default:"Profesional verificado en OficioOS." }}</p>
+                                <a href="/users/profile/{{ proposal.professional.id }}/" class="btn btn-outline-primary btn-sm rounded-pill mt-2">Ver perfil completo</a>
                             </div>
                         </div>
 
@@ -51,7 +52,7 @@
                             </div>
                             {% endfor %}
                         </div>
-                        {% endif %}
+                        {% else %}<p class="text-muted small mt-3">El profesional no adjuntó elementos de portafolio a esta propuesta.</p>{% endif %}
                         
                         <div class="bg-light p-4 rounded mt-4 border-start border-4 border-primary">
                             <h6 class="fw-bold text-uppercase text-muted mb-2">Carta de Presentaci&oacute;n</h6>

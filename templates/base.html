@@ -64,10 +64,10 @@
             </div>
             <div class="d-grid gap-2">
                 {% if user.is_authenticated %}
-                    <a href="/dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-speedometer2 text-primary me-2"></i> Panel Profesional</a>
-                    <a href="/client-dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-briefcase text-success me-2"></i> Panel Cliente</a>
-                    <a href="/market/board/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-geo-alt text-danger me-2"></i> Radar Geográfico</a>
-                    <a href="/users/talent/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-people text-info me-2"></i> Buscar Talento</a>
+                    {% if is_professional_user %}<a href="/dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-speedometer2 text-primary me-2"></i> Panel Profesional</a>{% endif %}
+                    {% if is_client_user %}<a href="/client-dashboard/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-briefcase text-success me-2"></i> Panel Cliente</a>{% endif %}
+                    {% if is_professional_user %}<a href="/market/board/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-geo-alt text-danger me-2"></i> Radar Geográfico</a>{% endif %}
+                    {% if is_client_user %}<a href="/users/talent/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-people text-info me-2"></i> Buscar Talento</a>{% endif %}
                     <a href="/users/profile/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-person-badge text-warning me-2"></i> Mi Perfil Público</a>
                     <a href="/how-it-works/" class="btn btn-light text-start shadow-sm border"><i class="bi bi-question-circle text-primary me-2"></i> ¿Cómo funciona?</a>
                     <hr>

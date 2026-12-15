@@ -2,6 +2,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from .models import Project, Milestone, ProjectMessage, PaymentTransaction
 from marketplace.models import JobRequest, TradeCategory, TradeSpecialty, Proposal
 from users.models import ProfessionalProfile, Recommendation
+from users.permissions import professional_required, client_required
 from users.matching import extract_skills
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required
@@ -20,6 +21,7 @@ def landing_page(request):
     return render(request, 'landing.html')
 
 @login_required(login_url='/users/login/')
+@professional_required
 def professional_dashboard(request):
     if request.method == 'POST':
         raw_text = request.POST.get('raw_text')
@@ -141,6 +143,7 @@ def professional_dashboard(request):
     })
 
 @login_required(login_url='/users/login/')
+@client_required
 def client_dashboard(request):
     jobs = JobRequest.objects.filter(client=request.user).order_by('-created_at')
     return render(request, 'workspace/client_dashboard.html', {'jobs': jobs})
