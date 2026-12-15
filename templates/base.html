@@ -182,7 +182,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const cellMin = Math.min(cellW, cellH);
 
     const JITTER_FRAC = 0.15;
-    const maxSize = Math.min(60, cellMin * 0.45);
+    const maxSize = Math.min(55, cellMin * 0.42);
+
+    // Phase range: full wrap cycle so particles are uniformly distributed along trajectories
+    const MAX_PHASE = Math.max(window.innerWidth, window.innerHeight) * 1.5;
 
     const particles = [];
     let idx = 0;
@@ -204,10 +207,13 @@ document.addEventListener("DOMContentLoaded", function () {
             const jitterX = (Math.random() - 0.5) * cellW * JITTER_FRAC;
             const jitterY = (Math.random() - 0.5) * cellH * JITTER_FRAC;
 
+            // Random phase along motion direction: breaks synchronized "waves"
+            const phase = Math.random() * MAX_PHASE;
+
             particles.push({
                 el: el,
-                baseX: c * cellW + cellW / 2 + jitterX,
-                baseY: r * cellH + cellH / 2 + jitterY,
+                baseX: c * cellW + cellW / 2 + jitterX + vx * phase,
+                baseY: r * cellH + cellH / 2 + jitterY + vy * phase,
                 rot: Math.random() * 360,
                 rotSpeed: (Math.random() - 0.5) * 0.05
             });
