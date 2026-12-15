@@ -99,6 +99,12 @@ def edit_professional_profile(request):
         form = ProfessionalProfileForm(request.POST, instance=profile)
         if form.is_valid():
             form.save()
+            from marketplace.models import TradeSpecialty
+            sel = request.POST.getlist('specialties') or request.POST.getlist('specialties[]')
+            if sel:
+                profile.specialties.set(TradeSpecialty.objects.filter(id__in=sel))
+            else:
+                profile.specialties.clear()
             messages.success(request, 'Perfil actualizado correctamente.')
             return redirect('my_profile')
     else:
