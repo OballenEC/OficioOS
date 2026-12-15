@@ -167,25 +167,31 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const icons = ['wrench','gear','hammer','tools','screwdriver','paint-bucket','lightning-charge','cone-striped','plug','nut','rulers','scissors'];
 
-    const TARGET = 100;
+    // ===== TUNING =====
+    const TARGET = 180;            // cantidad de partículas (sube/baja densidad)
+    const JITTER_FRAC = 0.03;      // 3% del tamaño de celda (antes 0.15)
+    const SPEED = 1.0;             // px/frame
+    const ANGLE_DEG = 63;
+    const MARGIN = 200;
+    const MAX_SIZE_CAP = 32;       // cap absoluto en px
+    const MAX_SIZE_FRAC = 0.32;    // cap relativo a la celda
+    // ==================
+
     const aspect = window.innerWidth / window.innerHeight;
-    const COLS = Math.max(6, Math.round(Math.sqrt(TARGET * aspect)));
-    const ROWS = Math.max(5, Math.round(TARGET / COLS));
-
-    const ANGLE = 63 * Math.PI / 180;
-    const SPEED = 1.1;
-    const vx = Math.cos(ANGLE) * SPEED;
-    const vy = -Math.sin(ANGLE) * SPEED;
-
+    const COLS = Math.max(8, Math.round(Math.sqrt(TARGET * aspect)));
+    const ROWS = Math.max(6, Math.round(TARGET / COLS));
     const cellW = window.innerWidth / COLS;
     const cellH = window.innerHeight / ROWS;
     const cellMin = Math.min(cellW, cellH);
+    const maxSize = Math.min(MAX_SIZE_CAP, cellMin * MAX_SIZE_FRAC);
 
-    const JITTER_FRAC = 0.15;
-    const maxSize = Math.min(55, cellMin * 0.42);
+    const ANGLE = ANGLE_DEG * Math.PI / 180;
+    const vx = Math.cos(ANGLE) * SPEED;
+    const vy = -Math.sin(ANGLE) * SPEED;
 
-    // Phase range: full wrap cycle so particles are uniformly distributed along trajectories
-    const MAX_PHASE = Math.max(window.innerWidth, window.innerHeight) * 1.5;
+    const W = window.innerWidth + MARGIN * 2;
+    const H = window.innerHeight + MARGIN * 2;
+    const MAX_PHASE = Math.max(W, H) * 1.2;
 
     const particles = [];
     let idx = 0;
@@ -200,44 +206,38 @@ document.addEventListener("DOMContentLoaded", function () {
             el.style.fontSize = size + 'px';
             el.style.left = '0px';
             el.style.top = '0px';
-            el.style.opacity = 0.06;
+            el.style.opacity = 0.055;
             el.style.willChange = 'transform';
             bg.appendChild(el);
 
             const jitterX = (Math.random() - 0.5) * cellW * JITTER_FRAC;
             const jitterY = (Math.random() - 0.5) * cellH * JITTER_FRAC;
-
-            // Random phase along motion direction: breaks synchronized "waves"
             const phase = Math.random() * MAX_PHASE;
 
             particles.push({
                 el: el,
                 baseX: c * cellW + cellW / 2 + jitterX + vx * phase,
                 baseY: r * cellH + cellH / 2 + jitterY + vy * phase,
-                rot: Math.random() * 360,
-                rotSpeed: (Math.random() - 0.5) * 0.05
+                rot: 0,
+                rotSpeed: 0
             });
         }
     }
 
-    let t = 0;
-    const margin = 200;
+    console.log('BG grid ' + COLS + 'x' + ROWS + ' = ' + particles.length + ' particles | maxSize=' + maxSize.toFixed(1) + 'px');
 
+    let t = 0;
     function animate() {
         t += 1;
-        const W = window.innerWidth + margin * 2;
-        const H = window.innerHeight + margin * 2;
-
         for (let i = 0; i < particles.length; i++) {
             const p = particles[i];
             const x = p.baseX + vx * t;
             const y = p.baseY + vy * t;
 
-            const wx = ((x + margin) % W + W) % W - margin;
-            const wy = ((y + margin) % H + H) % H - margin;
+            const wx = ((x + MARGIN) % W + W) % W - MARGIN;
+            const wy = ((y + MARGIN) % H + H) % H - MARGIN;
 
-            p.rot += p.rotSpeed;
-            p.el.style.transform = 'translate(' + wx + 'px,' + wy + 'px) rotate(' + p.rot + 'deg)';
+            p.el.style.transform = 'translate(' + wx + 'px,' + wy + 'px)';
         }
         requestAnimationFrame(animate);
     }
