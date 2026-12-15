@@ -141,7 +141,6 @@ def add_credential(request):
     return redirect('my_profile')
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
-from .forms import UserRegistrationForm
 
 def register_view(request, role='client'):
     if role == 'professional':
