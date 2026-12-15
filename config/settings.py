@@ -143,5 +143,5 @@ MAILERS = {
     },
 }
 
-LOGIN_REDIRECT_URL = '/workspace/dashboard/'
+LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
