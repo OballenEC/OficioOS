@@ -94,9 +94,10 @@ def job_detail(request, job_id):
         time_est = request.POST.get('estimated_time')
         cover = request.POST.get('cover_letter', '')
         
-        proposal = Proposal.objects.create(
+        proposal = proposal = Proposal.objects.create(
             job=job, professional=user, price=price,
-            estimated_time=time_est, cover_letter=cover, status='PENDING'
+            estimated_time=time_est, cover_letter=cover, status='PENDING',
+            attachment=request.FILES.get('attachment')
         )
         if 'portfolio' in request.POST:
             proposal.attached_portfolio.set(request.POST.getlist('portfolio'))
