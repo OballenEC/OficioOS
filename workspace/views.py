@@ -210,24 +210,54 @@ def complete_milestone(request, milestone_id):
 def client_payment_portal(request, milestone_id):
     milestone = get_object_or_404(Milestone, id=milestone_id)
     qr_image_base64 = None
-    
+    error_msg = None
+
     if milestone.status == 'PENDING':
         if not milestone.qr_string:
-            milestone.qr_string = f"https://api.pey.mx/pay/MIL-{milestone.id}"
-            milestone.save()
+            api_key = os.getenv('PEY_API_KEY', '')
+            if api_key:
+                try:
+                    r = requests.post(
+                        'https://api.pey.mx/codi/qr',
+                        headers={'Authorization': 'Bearer ' + api_key, 'Content-Type': 'application/json'},
+                        json={
+                            'amount': float(milestone.amount),
+                            'description': milestone.title,
+                            'reference': 'MIL-' + str(milestone.id),
+                        },
+                        timeout=15
+                    )
+                    if r.status_code in (200, 201):
+                        data = r.json()
+                        qr_raw = data.get('qrString') or data.get('qr_string') or ''
+                        if qr_raw:
+                            milestone.qr_string = qr_raw
+                            milestone.save()
+                    else:
+                        error_msg = 'Pey ' + str(r.status_code) + ': ' + r.text[:200]
+                except Exception as e:
+                    error_msg = 'Pey error: ' + str(e)
+
+            if not milestone.qr_string:
+                milestone.qr_string = 'https://api.pey.mx/pay/MIL-' + str(milestone.id)
+                milestone.save()
 
         try:
             qr = qrcode.QRCode(version=1, box_size=10, border=5)
             qr.add_data(milestone.qr_string)
             qr.make(fit=True)
-            img = qr.make_image(fill_color="black", back_color="white")
+            img = qr.make_image(fill_color='black', back_color='white')
             buffered = BytesIO()
-            img.save(buffered, format="PNG")
+            img.save(buffered, format='PNG')
             qr_image_base64 = base64.b64encode(buffered.getvalue()).decode()
         except Exception as e:
-            print(f"Error generando QR: {e}")
+            print('Error generando QR: ' + str(e))
 
-    return render(request, 'workspace/payment_portal.html', {'milestone': milestone, 'qr_image': qr_image_base64})
+    return render(request, 'workspace/payment_portal.html', {
+        'milestone': milestone,
+        'qr_image': qr_image_base64,
+        'error_msg': error_msg
+    })
 
 @login_required(login_url='/users/login/')
 def project_ai_guide(request, project_id):
