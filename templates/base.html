@@ -160,20 +160,29 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
     <!-- SCRIPT DEL FONDO ANIMADO (Distribución Uniforme y Flujo Continuo) -->
-    <script>
+<script>
 document.addEventListener("DOMContentLoaded", function () {
     const bg = document.getElementById('toolBackground');
     if (!bg) return;
 
     const icons = ['wrench','gear','hammer','tools','screwdriver','paint-bucket','lightning-charge','cone-striped','plug','nut','rulers','scissors'];
-    const COLS = 12;
-    const ROWS = 8;
+
+    const TARGET = 100;
+    const aspect = window.innerWidth / window.innerHeight;
+    const COLS = Math.max(6, Math.round(Math.sqrt(TARGET * aspect)));
+    const ROWS = Math.max(5, Math.round(TARGET / COLS));
+
     const ANGLE = 63 * Math.PI / 180;
     const SPEED = 1.1;
     const vx = Math.cos(ANGLE) * SPEED;
     const vy = -Math.sin(ANGLE) * SPEED;
+
     const cellW = window.innerWidth / COLS;
     const cellH = window.innerHeight / ROWS;
+    const cellMin = Math.min(cellW, cellH);
+
+    const JITTER_FRAC = 0.15;
+    const maxSize = Math.min(60, cellMin * 0.45);
 
     const particles = [];
     let idx = 0;
@@ -181,47 +190,48 @@ document.addEventListener("DOMContentLoaded", function () {
     for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
             const el = document.createElement('i');
-            el.className = `bi bi-${icons[idx % icons.length]} tool-icon`;
+            el.className = 'bi bi-' + icons[idx % icons.length] + ' tool-icon';
             idx++;
-            const size = 28 + Math.random() * 48;
-            el.style.fontSize = `${size}px`;
+
+            const size = maxSize * (0.80 + Math.random() * 0.20);
+            el.style.fontSize = size + 'px';
             el.style.left = '0px';
             el.style.top = '0px';
-            el.style.opacity = 0.055;
+            el.style.opacity = 0.06;
             el.style.willChange = 'transform';
             bg.appendChild(el);
 
-            const jitterX = (Math.random() - 0.5) * cellW * 0.45;
-            const jitterY = (Math.random() - 0.5) * cellH * 0.45;
+            const jitterX = (Math.random() - 0.5) * cellW * JITTER_FRAC;
+            const jitterY = (Math.random() - 0.5) * cellH * JITTER_FRAC;
 
             particles.push({
-                el,
+                el: el,
                 baseX: c * cellW + cellW / 2 + jitterX,
                 baseY: r * cellH + cellH / 2 + jitterY,
-                speedFactor: 0.9 + Math.random() * 0.2,
                 rot: Math.random() * 360,
-                rotSpeed: (Math.random() - 0.5) * 0.12
+                rotSpeed: (Math.random() - 0.5) * 0.05
             });
         }
     }
 
     let t = 0;
-    const margin = 120;
+    const margin = 200;
 
     function animate() {
         t += 1;
         const W = window.innerWidth + margin * 2;
         const H = window.innerHeight + margin * 2;
 
-        for (const p of particles) {
-            const x = p.baseX + vx * t * p.speedFactor;
-            const y = p.baseY + vy * t * p.speedFactor;
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            const x = p.baseX + vx * t;
+            const y = p.baseY + vy * t;
 
             const wx = ((x + margin) % W + W) % W - margin;
             const wy = ((y + margin) % H + H) % H - margin;
 
             p.rot += p.rotSpeed;
-            p.el.style.transform = `translate(${wx}px, ${wy}px) rotate(${p.rot}deg)`;
+            p.el.style.transform = 'translate(' + wx + 'px,' + wy + 'px) rotate(' + p.rot + 'deg)';
         }
         requestAnimationFrame(animate);
     }
