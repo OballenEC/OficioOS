@@ -249,3 +249,19 @@ def messages_inbox(request):
     return render(request, 'workspace/inbox.html', {'projects': projects, 'total_messages': 0})
 def how_it_works(request):
     return render(request, 'workspace/how_it_works.html')
+
+from django.http import JsonResponse
+
+def milestone_status_api(request, milestone_id):
+    from .models import Milestone
+    m = Milestone.objects.filter(id=milestone_id).first()
+    if not m:
+        return JsonResponse({'error': 'not found'}, status=404)
+    return JsonResponse({
+        'id': m.id,
+        'status': m.status,
+        'is_paid': m.status == 'PAID',
+        'amount': float(m.amount)
+    })
+    return JsonResponse({'id': m.id, 'status': m.status, 'is_paid': m.status == 'PAID', 'amount': float(m.amount)})
+

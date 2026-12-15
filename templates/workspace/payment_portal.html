@@ -29,3 +29,21 @@
     </div>
 </div>
 {% endblock %}
+
+<script>
+// Auto-actualizacion cuando el pago se confirma por webhook
+(function() {
+    const initialStatus = '{{ milestone.status }}';
+    if (initialStatus === 'PAID') return;
+    setInterval(function() {
+        fetch('/api/milestone/{{ milestone.id }}/status/')
+            .then(r => r.json())
+            .then(data => {
+                if (data.is_paid) {
+                    location.reload();
+                }
+            })
+            .catch(() => {});
+    }, 3000);
+})();
+</script>

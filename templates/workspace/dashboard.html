@@ -65,14 +65,14 @@
         <i class="bi bi-columns-gap"></i> Ver Timeline y Chat
     </a>
     {% if project.job.proposals.exists %}
-                            {% with proposal=project.job.proposals.first %}
-                                {% if proposal.share_link %}
-                                    <a href="/market/p/{{ proposal.share_link.token }}/" target="_blank" class="btn btn-outline-dark rounded-pill px-4 fw-bold" title="Ver Propuesta Pública">
-                                        <i class="bi bi-link-45deg"></i> Ver Propuesta
-                                    </a>
-                                {% endif %}
-                            {% endwith %}
-                        {% endif %}
+    {% for proposal in project.job.proposals.all|slice:":1" %}
+        {% if proposal.share_link %}
+            <a href="/market/p/{{ proposal.share_link.token }}/" target="_blank" class="btn btn-outline-dark rounded-pill px-4 fw-bold" title="Ver Propuesta P&uacute;blica">
+                <i class="bi bi-link-45deg"></i> Ver Propuesta
+            </a>
+        {% endif %}
+    {% endfor %}
+{% endif %}
         {% endwith %}
     {% endif %}
 </div>
