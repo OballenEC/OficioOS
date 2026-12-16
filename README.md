@@ -1,38 +1,40 @@
-# 🛠️ OficioOS: Ecosistema Digital para Profesionales
+﻿# OficioOS — Agentes del Oficio | Hackatón México 2026
 
-## 🚀 Últimos Avances (Sprint Final)
-*   **Chat Unificado y Notificaciones:** Bandeja de entrada centralizada accesible desde cualquier pantalla (estilo WhatsApp Web) con badges de mensajes no leídos.
-*   **Flujo de Pagos Diferenciado:** Los proyectos ahora distinguen entre "Anticipos" (se cobran antes de trabajar) y "Entregas" (requieren evidencia fotográfica antes del cobro).
-*   **IA Dinámica (DeepSeek):** Los hitos ya no son estáticos. La IA analiza la descripción del trabajo y genera un desglose personalizado con montos lógicos.
-*   **Blindaje de Seguridad:** Webhooks idempotentes (evitan cobros duplicados), contratos atómicos (previenen concurrencia) y API Key para WordPress.
+Marketplace y gestor de proyectos para técnicos y oficios independientes en México, con IA para estructurar solicitudes en hitos presupuestales y pagos digitales CoDi vía API de Pey.
 
-## 🏗️ Arquitectura
-*   Django + PostgreSQL + DRF
-*   Bootstrap 5 + Leaflet (Mapas) + Chart.js
-*   Integración con API Pey (CoDi) y DeepSeek
+## Enlaces de entrega
+- **Demo en video (YouTube No listado):** https://youtu.be/JM-gE5h8-zA
+- **Despliegue público (Render):** https://oficioos.onrender.com
+- **Repositorio:** https://github.com/OballenEC/OficioOS
+- **Credenciales de prueba:** usuario `admin` / contraseña `admin123`
+- **Login:** https://oficioos.onrender.com/users/login/
+- **Admin Django:** https://oficioos.onrender.com/admin/
 
-## 📌 Notas para el Siguiente Desarrollador
-El sistema está en fase de Hackatón (Code Freeze). Las mejoras futuras incluyen WebSockets para el chat en tiempo real, geocodificación inversa (Google Maps) y validación KYC.
+> Nota: Render en plan gratuito puede tardar ~50 segundos en despertar en la primera petición.
 
-## 🛡️ Reliability, Concurrency & Payment Integrity
+## Arquitectura y stack
+- **Backend:** Django 6.1 + Django REST Framework
+- **Base de datos:** PostgreSQL en Render (`DATABASE_URL`); SQLite como fallback local
+- **IA:** DeepSeek API (`deepseek-chat`, salida JSON) para transformar solicitudes informales en hitos presupuestales
+- **Pagos:** Pey API / CoDi (`POST /codi/qr`) con persistencia de `qr_string` y webhook `/api/webhook/pey/`
+- **Frontend:** Bootstrap 5, Chart.js, Leaflet (tiles Esri)
+- **Integración:** OficioOS Connect para WordPress (`/api/v1/wordpress/jobs/`)
 
-OficioOS is designed around transactional consistency and idempotent processing for critical marketplace and payment operations.
+## Apps principales
+- `users`: perfiles cliente/profesional, credenciales, portafolio, recomendaciones y permisos por rol.
+- `marketplace`: categorías/especialidades (12 categorías, 50 especialidades), solicitudes de trabajo, propuestas y enlaces públicos.
+- `workspace`: proyectos, hitos con evidencia, chat y transacciones de pago.
+- `api`: webhook de Pey y endpoint para WordPress.
 
-### Critical engineering safeguards
-*   **Webhook idempotency:** Prevents duplicate payment registration using webhook identifiers and unique transaction references.
-*   **Transactional contract creation:** Protects proposal acceptance and contract generation against concurrent requests.
-*   **Payment reconciliation:** Separates payment notifications from financial state transitions, allowing verification of transaction identity, amount and payment status.
-*   **Authorization boundaries:** Validates resource ownership and user permissions on sensitive operations.
-*   **Failure handling:** Accounts for duplicate notifications, network interruptions, retries and out-of-order events.
+## Nota de demostración híbrida
+La demostración audiovisual combina:
+- **Entorno local:** recorrido de UX, perfiles, catálogo de especialidades, workspace, hitos y agente de IA con DeepSeek.
+- **Render (producción):** generación de QR CoDi real vía API de Pey con PostgreSQL persistente y cobro verificado de $1.00 MXN en la app bancaria.
 
-### Reliability test scenarios
-| Scenario | Expected behavior |
-|---|---|
-| Duplicate webhook | No duplicate financial record |
-| Same transaction, different webhook ID | Transaction remains unique |
-| Concurrent proposal acceptance | Only one contract is created |
-| Unauthorized project access | Request is rejected |
-| Payment notification retry | Existing payment state is preserved |
-| Multiple payments for one QR | Transactions are reconciled individually |
+## Nota técnica del webhook
+`PeyWebhookView` implementa:
+- Idempotencia por `webhook-id` y `transaction_id` (`already_processed`).
+- Validación de monto exacto con `Decimal`.
+- Bloqueo transaccional con `select_for_update()` para evitar doble cobro.
 
-**Engineering principle:** A successful HTTP response is not sufficient evidence of a successful financial operation. Every critical transition must be verifiable, durable and safe to retry.
+La validación criptográfica de firma (`standardwebhooks`) está cubierta en `test_webhook.py` y no se afirma como habilitada en producción en esta entrega.
